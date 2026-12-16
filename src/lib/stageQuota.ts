@@ -9,9 +9,15 @@
 //   ・イベントの初日（夕方ごろ開始）と最終日（13時終了）は 0.5 日（今までのツールと同じ）
 //   ・0時に解放されるステージは、解放日を 1 日として数える（正午より後に解放されるなら 0.5 日）
 //   ・持っている交換札が必要な枚数に届いていたら、どのステージも「達成」（ノルマ 0）
-//   ・繰り返し報酬は数えない
+//   ・繰り返し報酬は数えない（交換札のノルマには入れない）
+//
+// 【繰り返し報酬のセット数（無限回収したい人向け。交換札のノルマとは別枠）】
+//   1セット ＝ 繰り返し報酬を1回もらうこと
+//   目標 ＝ 繰り返しが始まるポイント（最後の到達報酬）＋ セット数 × 間隔
+//   1日あたり ＝（目標 − 今のステージポイント）÷ そのステージの残りプレイ日数（切り上げ。数え方は交換札のノルマと同じ）
+//   セット数が 0 なら出さない
 import { calcDailyQuota, dayWeight, type EventDay } from "./quota";
-import type { Stage, StageEvent } from "./events";
+import type { Stage, StageEvent, StageRepeatReward } from "./events";
 
 // "2026-12-17T00:00:00+09:00" → "2026-12-17"（日時はいつも日本時間の +09:00 の形で持っている）
 const dateOf = (iso: string) => iso.slice(0, 10);
@@ -47,6 +53,55 @@ export function ticketsLeftInStage(stage: Stage, currentPoints: number): number 
   return stage.rewards
     .filter((r) => r.tickets > 0 && currentPoints < r.requiredPoints)
     .reduce((sum, r) => sum + r.tickets, 0);
+}
+
+/** 繰り返し報酬を、今のポイントで何回もらえているか */
+export function repeatSetsEarned(repeat: StageRepeatReward, currentPoints: number): number {
+  if (currentPoints < repeat.startPoints || repeat.interval <= 0) return 0;
+  return Math.floor((currentPoints - repeat.startPoints) / repeat.interval);
+}
+
+/** 繰り返し報酬を sets 回もらうのに必要なステージポイント */
+export function repeatGoalPoints(repeat: StageRepeatReward, sets: number): number {
+  return repeat.startPoints + Math.max(0, Math.floor(sets)) * repeat.interval;
+}
+
+// 繰り返し報酬のセット数の結果（交換札のノルマとは別枠で出す）
+export type RepeatQuota = {
+  repeat: StageRepeatReward;
+  sets: number; // ほしいセット数
+  goal: number; // 目標のステージポイント
+  current: number; // 今のステージポイント
+  rest: number; // 目標までの残り（届いていれば 0）
+  remainingDays: number; // そのステージの残りプレイ日数
+  dailyQuota: number; // 1日あたり（届いていれば 0）
+  earned: number; // 今もらえている回数
+  totalAmount: number; // セット数ぶんでもらえる合計（小判×1000 を 3 セットなら 3000）
+};
+
+/**
+ * 繰り返し報酬を「何セットほしいか」から、1日あたりのステージポイントを出す
+ * 繰り返し報酬がないステージや、セット数が 0（空）のときは null（今までの表示のまま）
+ */
+export function calcRepeatQuota(stage: Stage, sets: number, currentPoints: number, days: EventDay[]): RepeatQuota | null {
+  const repeat = stage.repeat;
+  const count = Math.max(0, Math.floor(sets || 0));
+  if (!repeat || count === 0) return null;
+  const current = Math.max(0, currentPoints);
+  const goal = repeatGoalPoints(repeat, count);
+  const remainingDays = calcStageRemainingDays(days, stage.openAt);
+  const rest = Math.max(goal - current, 0);
+  return {
+    repeat,
+    sets: count,
+    goal,
+    current,
+    rest,
+    remainingDays,
+    dailyQuota: calcDailyQuota(goal, current, remainingDays),
+    earned: repeatSetsEarned(repeat, current),
+    totalAmount: count * repeat.amount,
+  };
 }
 
 // ステージごとの結果

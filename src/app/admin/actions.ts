@@ -22,6 +22,7 @@ function messageOf(error: unknown): string {
   if (m.includes("events_slug_check")) return "URL 用の名前は、英小文字・数字・ハイフンだけにしてください";
   if (m.includes("items_name_key")) return "同じ名前の素材がもうあります";
   if (m.includes("event_stages_event_id_stage_no_key")) return "同じ番号のステージがもうあります";
+  if (m.includes("event_stages_repeat_check")) return "繰り返し報酬は、素材・数・開始ポイント・間隔を全部入れてください";
   if (m.includes("violates check constraint")) return "入力が決まりに合いません（期間の前後、交換所型の期限、ポイントの欄などを確かめてください）";
   if (m.includes("violates foreign key") || m.includes("RESTRICT")) return "使われているので消せません";
   return m.slice(0, 200);
@@ -234,6 +235,47 @@ export async function deleteStage(form: FormData) {
   await sql().query(`delete from event_stages where id=$1 and event_id=$2`, [text(form, "id"), eventId]);
   updateTag("events");
   back(`/admin/events/${eventId}`, "ステージを消しました（そのステージの報酬も消えました）");
+}
+
+// ---------- 繰り返し報酬（ステージ型だけ。1ステージに1つ） ----------
+// 最後の到達報酬のあと、決まったポイントごとに何度でももらえる報酬。交換札のノルマには入らない
+
+export async function saveStageRepeat(form: FormData) {
+  await requireAdmin();
+  const eventId = text(form, "event_id");
+  const r = {
+    item_id: text(form, "repeat_item_id") || null,
+    quantity: intOrNull(form, "repeat_quantity"),
+    start_points: intOrNull(form, "repeat_start_points"),
+    interval: intOrNull(form, "repeat_interval"),
+    icon_url: text(form, "repeat_icon_url") || null,
+  };
+  if (!r.item_id || !r.quantity || r.start_points === null || !r.interval) {
+    back(eventPath(eventId, form), "繰り返し報酬は、素材・数・開始ポイント・間隔を全部入れてください", false);
+  }
+  try {
+    await sql().query(
+      `update event_stages set repeat_item_id=$3, repeat_quantity=$4, repeat_start_points=$5, repeat_interval=$6, repeat_icon_url=$7
+        where id=$1 and event_id=$2`,
+      [text(form, "id"), eventId, r.item_id, r.quantity, r.start_points, r.interval, r.icon_url],
+    );
+  } catch (error) {
+    back(eventPath(eventId, form), messageOf(error), false);
+  }
+  updateTag("events");
+  back(eventPath(eventId, form), "繰り返し報酬を保存しました");
+}
+
+export async function clearStageRepeat(form: FormData) {
+  await requireAdmin();
+  const eventId = text(form, "event_id");
+  await sql().query(
+    `update event_stages set repeat_item_id=null, repeat_quantity=null, repeat_start_points=null, repeat_interval=null, repeat_icon_url=null
+      where id=$1 and event_id=$2`,
+    [text(form, "id"), eventId],
+  );
+  updateTag("events");
+  back(eventPath(eventId, form), "繰り返し報酬を消しました");
 }
 
 // ---------- 素材 ----------

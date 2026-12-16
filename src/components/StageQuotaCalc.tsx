@@ -9,11 +9,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { categoryColors } from "@/lib/categoryColors";
 import { formatEnd, formatPeriodParts, formatStart } from "@/lib/dateFormat";
-import { stageLabel, unitOf, type StageEvent, type StageReward } from "@/lib/events";
+import { stageLabel, unitOf, type Stage, type StageEvent, type StageReward } from "@/lib/events";
 import { saveScheduleImage } from "@/lib/scheduleTableImage";
 import { listEventDates } from "@/lib/sharedResult";
 import { site } from "@/lib/site";
-import { calcStageQuotas, type StageQuota } from "@/lib/stageQuota";
+import { calcRepeatQuota, calcStageQuotas, repeatGoalPoints, repeatSetsEarned, type RepeatQuota, type StageQuota } from "@/lib/stageQuota";
 import { useNow } from "@/lib/useNow";
 
 // 日本時間の日付を「2026-12-16」の形で出す（PHPの date('Y-m-d') に近い）
@@ -88,6 +88,85 @@ function StageRewardList({ rewards, current, goal, unit, ticketName }: { rewards
   );
 }
 
+// 繰り返し報酬（最後の到達報酬のあと、決まったポイントごとにもらえる）と、ほしいセット数の入力
+// 交換札のノルマとは別枠。セット数が空なら、報酬の紹介だけを出す
+function RepeatRewardBox({ stage, current, sets, onChange, rq, unit, inputId, ticketLabel }: {
+  stage: Stage;
+  current: number;
+  sets: number;
+  onChange: (sets: number) => void;
+  rq: RepeatQuota | null;
+  unit: string;
+  inputId: string;
+  ticketLabel: string;
+}) {
+  const repeat = stage.repeat;
+  if (!repeat) return null;
+  const earned = repeatSetsEarned(repeat, current);
+  // 次の1回まであと何ポイントか（繰り返しが始まる前は、始まるポイント＋1回分まで）
+  const nextAt = repeatGoalPoints(repeat, earned + 1);
+  return (
+    <div className="mt-4 rounded-xl border-2 border-dashed border-brand-yellow bg-[#fffbea] p-3">
+      <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-[#7a5a00]">
+        <span aria-hidden="true">🔁</span>繰り返し報酬
+      </h4>
+      <p className="mb-2 text-xs text-notebook-muted">最後の報酬のあとも、何度でももらえます（{ticketLabel}のノルマには入りません）</p>
+      <div className="flex items-center gap-2 rounded-lg border border-brand-yellow/70 bg-white px-2 py-1.5">
+        <span className="relative shrink-0">
+          <Image src={repeat.image} alt="" width={40} height={40} className="size-9" unoptimized={repeat.image.endsWith(".svg")} />
+          {repeat.amount > 1 && (
+            <span className="absolute -right-1.5 -bottom-1 text-xs font-extrabold text-[#5a4630] [text-shadow:0_0_2px_#fff,0_0_2px_#fff,0_0_2px_#fff]">{repeat.amount}</span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1 leading-snug">
+          <span className="block text-base font-extrabold">{repeat.name}</span>
+          <span className="block text-xs font-bold text-notebook-muted tabular-nums">{repeat.startPoints.toLocaleString()}{unit}のあと、{repeat.interval.toLocaleString()}{unit}ごと</span>
+        </span>
+        {earned > 0 && <span className="shrink-0 rounded-full bg-notebook-green px-2 py-0.5 text-xs font-bold text-white">✓ {earned}回</span>}
+      </div>
+      <p className="mt-1.5 text-right text-xs font-bold text-notebook-muted tabular-nums">次の1回まで あと{(nextAt - current).toLocaleString()}{unit}</p>
+
+      {/* 無限回収したい人向け：何セットほしいか */}
+      <div className="mt-3">
+        <label htmlFor={inputId} className="block text-xs font-bold">何セットほしい？</label>
+        <p className="text-xs text-notebook-muted">1セット＝{repeat.name}を1回もらうこと</p>
+        <div className="mt-1 flex items-stretch gap-2">
+          <button type="button" aria-label="1セット減らす" disabled={sets <= 0} onClick={() => onChange(Math.max(0, sets - 1))} className="grid min-h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-brand-yellow bg-white text-xl font-extrabold text-[#7a5a00] hover:bg-[#fff6d9] focus-visible:outline-2 focus-visible:outline-brand-blue disabled:cursor-default disabled:opacity-40">−</button>
+          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-sm border border-slate-300 bg-white px-3 focus-within:ring-2 focus-within:ring-brand-blue">
+            <input
+              id={inputId}
+              type="number"
+              inputMode="numeric"
+              min="0"
+              value={sets === 0 ? "" : sets}
+              placeholder="0"
+              onChange={(e) => onChange(toCount(e.target.value))}
+              className="min-h-12 w-full min-w-0 bg-transparent text-center text-2xl font-bold outline-none"
+            />
+            <span className="shrink-0 font-bold text-notebook-muted">セット</span>
+          </div>
+          <button type="button" aria-label="1セット増やす" onClick={() => onChange(sets + 1)} className="grid min-h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-brand-yellow bg-brand-yellow text-xl font-extrabold text-[#5a4630] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-brand-blue">＋</button>
+        </div>
+        {rq ? (
+          <div className="mt-3 rounded-lg bg-white p-3 text-center" role="status">
+            <p className="text-xs font-bold">{rq.sets}セット（{repeat.name.replace(/×\d+$/, "")}×{rq.totalAmount.toLocaleString()}）の1日の目安</p>
+            {rq.rest === 0 ? (
+              <p className="mt-1 text-lg font-extrabold text-notebook-green">✓ {rq.sets}セット分たまっています</p>
+            ) : (
+              <>
+                <p className="text-3xl font-extrabold text-[#b07d00]">{rq.dailyQuota.toLocaleString()}<span className="ml-1 text-base">{unit}</span></p>
+                <p className="text-xs text-notebook-muted tabular-nums">目標 {rq.goal.toLocaleString()}{unit}まで あと{rq.rest.toLocaleString()}{unit}／残り{rq.remainingDays}日</p>
+              </>
+            )}
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-notebook-muted">たくさん集めたい人は、セット数を入れると1日の目安が出ます。</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ステージ1つ分の結果（1日ノルマ）の小さな表示
 function StageQuotaBadge({ q, unit, ticketName }: { q: StageQuota; unit: string; ticketName: string }) {
   if (q.status === "preparing") return <span className="text-notebook-muted">報酬は準備中</span>;
@@ -107,6 +186,7 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
   const STORAGE_KEY = `toupazu-point-calc:${event.slug}`;
   const [days, setDays] = useState(() => listEventDates(event.start, event.end).map((date) => ({ date, playable: true })));
   const [points, setPoints] = useState<number[]>(() => event.stages.map(() => 0)); // ステージごとの今のステージポイント
+  const [repeatSets, setRepeatSets] = useState<number[]>(() => event.stages.map(() => 0)); // ステージごとの、繰り返し報酬をほしいセット数
   const [tickets, setTickets] = useState(0); // 持っている交換札
   const [activeTab, setActiveTab] = useState(0); // 開いているステージのタブ（0 から数える）
   const [loaded, setLoaded] = useState(false); // 保存データを読み終わったか
@@ -139,6 +219,12 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
       const list = stagesParam.split(",");
       setPoints((prev) => prev.map((_, i) => toCount(list[i])));
     }
+    // 繰り返し報酬のセット数（前のバージョンの保存データ・共有リンクにはないので、なければ 0 のまま）
+    const repeatParam = pick("repeat");
+    if (repeatParam) {
+      const list = repeatParam.split(",");
+      setRepeatSets((prev) => prev.map((_, i) => toCount(list[i])));
+    }
     const tab = toCount(saved.tab);
     if (tab < event.stages.length) setActiveTab(tab);
     const daysParam = pick("days");
@@ -159,17 +245,22 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
           stages: points.join(","),
           days: days.map((day) => (day.playable ? "1" : "0")).join(""),
           tab: String(activeTab),
+          repeat: repeatSets.join(","),
         }),
       );
     } catch {
       // プライベートモードなどで保存できないときは、入力の復元を諦める
     }
-  }, [loaded, tickets, points, days, activeTab, STORAGE_KEY]);
+  }, [loaded, tickets, points, days, activeTab, repeatSets, STORAGE_KEY]);
 
   const result = calcStageQuotas(event, points, tickets, days);
   // まだ解放されていないステージか（時刻がわかるまでは、解放済みとして出す）
   const isLocked = (openAt: string) => (now ? now < new Date(openAt) : false);
   const setPoint = (index: number, value: number) => setPoints((prev) => prev.map((p, i) => (i === index ? value : p)));
+  const setRepeatSet = (index: number, value: number) => setRepeatSets((prev) => prev.map((n, i) => (i === index ? value : n)));
+  // 繰り返し報酬のセット数の結果（交換札のノルマとは別。セット数が 0 のステージは null）
+  const repeatResults = event.stages.map((s, i) => calcRepeatQuota(s, repeatSets[i] ?? 0, points[i] ?? 0, days));
+  const repeatRows = result.stages.flatMap((s, i) => (repeatResults[i] ? [{ s, i, rq: repeatResults[i] }] : []));
 
   // イベントの状態（開催前・開催中・終了）
   const start = new Date(event.start);
@@ -208,6 +299,9 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
     `ぱずぎりイベント【${event.name}】`,
     result.ticketsNeeded === 0 ? `${ticket.name}は${ticket.required}枚そろいました！` : `${ticket.name}：あと${result.ticketsNeeded}枚`,
     ...todoLines,
+    // 繰り返し報酬のセット数を入れた人だけ、別枠で足す
+    ...(repeatRows.length > 0 ? ["【繰り返し報酬】"] : []),
+    ...repeatRows.map(({ s, rq }) => `・${stageLabel(s.stage)} ${rq.sets}セット：${rq.rest === 0 ? "達成" : `1日${rq.dailyQuota.toLocaleString()}${unit}`}`),
   ].join("\n");
   // 共有リンク。結果を入れると、開いたときに同じ入力になり、カード画像も結果入りになる
   const params = new URLSearchParams({
@@ -215,6 +309,8 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
     stages: points.join(","),
     days: days.map((day) => (day.playable ? "1" : "0")).join(""),
   });
+  // 繰り返し報酬のセット数は、入れた人だけリンクに足す（今までのリンクの形は変えない）
+  if (repeatSets.some((n) => n > 0)) params.set("repeat", repeatSets.join(","));
   const pageUrl = `${site.url}/point-calc/${event.slug}`;
   const shareUrl = includeResult ? `${pageUrl}?${params}` : pageUrl;
   const shareText = `${shareBody}\n${includeResult ? "▼表で確認する" : "▼ノルマ計算ツール"}\n${shareUrl}`;
@@ -420,6 +516,17 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
                 </div>
               )}
 
+              <RepeatRewardBox
+                stage={stage}
+                current={q.current}
+                sets={repeatSets[activeTab] ?? 0}
+                onChange={(n) => setRepeatSet(activeTab, n)}
+                rq={repeatResults[activeTab]}
+                unit={unit}
+                inputId={`repeat-sets-${activeTab}`}
+                ticketLabel={ticket.name}
+              />
+
               {/* 前後のステージへ */}
               <div className="mt-4 flex justify-between gap-2">
                 <button type="button" disabled={activeTab === 0} onClick={() => setActiveTab(activeTab - 1)} className={`${smallButtonClass} px-3 disabled:invisible`}>← ステージ{activeTab}</button>
@@ -427,7 +534,7 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
               </div>
             </div>
           )}
-          <p className="mt-3 text-xs text-notebook-muted">タブを切り替えても、入れた数字は残ります。繰り返し報酬は計算に入れていません。</p>
+          <p className="mt-3 text-xs text-notebook-muted">タブを切り替えても、入れた数字は残ります。交換札のノルマには、繰り返し報酬は入れていません（ほしいセット数を入れると、別枠で目安が出ます）。</p>
         </section>
 
         {/* 03 プレイする日（ほかのツールと同じ） */}
@@ -525,6 +632,38 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
               );
             })}
           </ul>
+
+          {/* 繰り返し報酬（セット数を入れたステージだけ。交換札のノルマとは別枠） */}
+          {repeatRows.length > 0 && (
+            <div className="mt-5 rounded-xl border-2 border-dashed border-brand-yellow bg-[#fffbea] p-3">
+              <h3 className="text-center text-sm font-extrabold text-[#7a5a00]">🔁 繰り返し報酬の1日の目安</h3>
+              <p className="mt-1 mb-3 text-center text-xs text-notebook-muted">（交換札のノルマとは別。入れたセット数までの残り ÷ 残り日数）</p>
+              <ul className="divide-y divide-brand-yellow/50 overflow-hidden rounded-lg border border-brand-yellow/70 bg-white">
+                {repeatRows.map(({ s, i, rq }) => (
+                  <li key={s.stage.no}>
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab(i); document.getElementById("stages")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                      className="flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left hover:bg-[#fffaf0] focus-visible:outline-2 focus-visible:outline-brand-blue"
+                    >
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#fff6d9] text-xs font-extrabold text-[#7a5a00]">{s.stage.no}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-bold">{stageLabel(s.stage)}<span className="ml-1 text-xs text-[#7a5a00]">{rq.sets}セット</span></span>
+                        <span className="block text-xs text-notebook-muted tabular-nums">
+                          {rq.current.toLocaleString()} / {rq.goal.toLocaleString()}{unit}（残り{rq.remainingDays}日）
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right text-sm">
+                        {rq.rest === 0
+                          ? <span className="font-bold text-notebook-green">✓ 達成</span>
+                          : <span className="font-extrabold whitespace-nowrap text-[#b07d00]">{rq.dailyQuota.toLocaleString()}<span className="ml-0.5 text-xs">{unit}</span></span>}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="mt-4 bg-notebook-beige p-2 text-center text-xs text-notebook-muted">無理せず、あなたのペースで。</p>
         </section>
 

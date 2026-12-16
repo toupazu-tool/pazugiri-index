@@ -8,8 +8,12 @@
 --   ※家の形の札は二級絵馬「【絵馬】師走の大掃除」
 --   ※ステージ4の120pt、葉っぱのついた枝は「木の枝」。1270ptの瓶は既存の「赤の絵具」
 --   ※白い虎の絵が描かれた巻物（×50）は「五虎退(ほうき係)の強化片」。アイコンは既存の強化片 shard.svg
--- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は入れない
--- 0002_stage_events.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
+-- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は、わかっているステージ 1〜3 だけ入れる
+--   ステージ1：1400pt のあと 730pt ごとに 小判×1000（スクショ：今 1504pt・あと 626pt → (1504-1400)+626 = 730）
+--   ステージ2：1540pt のあと 730pt ごとに 小判×1200（スクショ：今 1656pt・あと 614pt → (1656-1540)+614 = 730）
+--   ステージ3：1680pt のあと 730pt ごとに 絵馬Pt×10（スクショ：今 1840pt・あと 570pt → (1840-1680)+570 = 730。木村さん確認：絵馬Pt）
+--   ※交換札の1日ノルマには入れない（画面では報酬として出し、ほしい人だけセット数で別枠の目安を出す）
+-- 0002_stage_events.sql と 0003_stage_repeat_rewards.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
 begin;
 -- 先に仮の名前で入っている素材があれば、正式な名前に直す（報酬は素材の id でつながっているので、名前を変えても外れない）
 update items set name = '大掃除1日目の思い出'
@@ -54,7 +58,8 @@ insert into items (name, kind, icon_url) values
   ('きのこ', 'material', '/rewards/icons/mushroom.svg'),
   ('木の枝', 'material', '/rewards/icons/tree-branch.svg'),
   ('大掃除2日目の思い出', 'other', '/rewards/icons/memory-cleaning-day1.svg'),
-  ('赤の絵具', 'material', '/rewards/icons/red-paint.svg')
+  ('赤の絵具', 'material', '/rewards/icons/red-paint.svg'),
+  ('絵馬Pt', 'other', '/rewards/icons/ema-points.svg')
 on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.icon_url);
 
 -- アイコンがまだ無い素材にだけ、今回作ったアイコンを入れる（すでに付いているアイコンは変えない）
@@ -161,4 +166,15 @@ from (values
 join events e on e.slug = 'emaki-ship-cleaning-2026-12'
 join event_stages s on s.event_id = e.id and s.stage_no = v.stage_no
 join items i on i.name = v.item_name;
+
+-- ステージ 1〜3 の繰り返し報酬（4〜9 はまだわからないので触らない）
+update event_stages s
+   set repeat_item_id = i.id, repeat_quantity = v.quantity, repeat_start_points = v.start_points, repeat_interval = v.interval_points
+  from (values
+    (1, '小判', 1000, 1400, 730),
+    (2, '小判', 1200, 1540, 730),
+    (3, '絵馬Pt', 10, 1680, 730)
+  ) as v(stage_no, item_name, quantity, start_points, interval_points),
+  events e, items i
+ where e.slug = 'emaki-ship-cleaning-2026-12' and s.event_id = e.id and s.stage_no = v.stage_no and i.name = v.item_name;
 commit;

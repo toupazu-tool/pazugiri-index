@@ -50,11 +50,22 @@ export type MilestoneEvent = EventBase & {
 export type StageReward = MilestoneReward & {
   tickets: number; // この報酬でもらえる交換札の枚数（交換札でなければ 0）
 };
+// 繰り返し報酬：最後の到達報酬のあと、決まったポイントごとに何度でももらえる報酬
+// 例）1400pt のあと、730pt ごとに 小判×1000 → startPoints: 1400, interval: 730, name: "小判×1000", amount: 1000
+// 交換札の1日ノルマには入れない（ほしい人だけ「セット数」を入れて、別枠で目安を出す）
+export type StageRepeatReward = {
+  name: string; // 「小判×1000」
+  image: string;
+  amount: number; // 1回でもらえる数
+  startPoints: number; // 繰り返しが始まるステージポイント（最後の到達報酬のポイント）
+  interval: number; // 何ポイントごとにもらえるか
+};
 export type Stage = {
   no: number; // ステージ番号（1〜）
   name: string; // ステージ名（「煤を払おう」）。まだわからなければ空文字
   openAt: string; // 解放日時（この日時から遊べる）
   rewards: StageReward[]; // ステージポイントの到達報酬。空なら「報酬は準備中」
+  repeat?: StageRepeatReward; // 繰り返し報酬（まだわからない・ないステージは書かない）
 };
 export type StageEvent = EventBase & {
   type: "stage";

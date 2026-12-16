@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Stage, StageEvent } from "./events";
-import { calcStageQuotas, calcStageRemainingDays, stageDayWeight, stageTicketGoal, ticketsLeftInStage } from "./stageQuota";
+import { calcRepeatQuota, calcStageQuotas, calcStageRemainingDays, repeatGoalPoints, repeatSetsEarned, stageDayWeight, stageTicketGoal, ticketsLeftInStage } from "./stageQuota";
 import { listEventDates } from "./sharedResult";
 
 // 絵巻船の大掃除と同じ形（12/16 18:00〜12/30 12:59、ステージ1は初日から、ステージ4は12/17 0:00から）
@@ -90,5 +90,49 @@ describe("calcStageQuotas", () => {
   it("残り日数がないときは、残りを全部ノルマにする（今までの計算と同じ）", () => {
     const none = allDays.map((d) => ({ ...d, playable: false }));
     expect(calcStageQuotas(event, [50, 0, 0], 0, none).stages[0].dailyQuota).toBe(1000);
+  });
+});
+
+// 繰り返し報酬（ステージ1：1400pt のあと、730pt ごとに 小判×1000）
+describe("繰り返し報酬のセット数", () => {
+  const repeat = { name: "小判×1000", image: "/icon.png", amount: 1000, startPoints: 1400, interval: 730 };
+  const withRepeat: Stage = { ...stage1, repeat };
+
+  it("目標 ＝ 開始ポイント ＋ セット数 × 間隔", () => {
+    expect(repeatGoalPoints(repeat, 0)).toBe(1400);
+    expect(repeatGoalPoints(repeat, 3)).toBe(1400 + 3 * 730);
+  });
+
+  it("今のポイントで何回もらえているか（スクショ：1504pt はまだ 0 回、あと 626pt）", () => {
+    expect(repeatSetsEarned(repeat, 1504)).toBe(0);
+    expect(repeatGoalPoints(repeat, 1) - 1504).toBe(626);
+    expect(repeatSetsEarned(repeat, 2130)).toBe(1);
+    expect(repeatSetsEarned(repeat, 1000)).toBe(0);
+  });
+
+  it("1日あたり ＝（目標 − 今）÷ そのステージの残り日数（切り上げ）", () => {
+    const rq = calcRepeatQuota(withRepeat, 3, 1504, allDays);
+    // 目標 1400＋2190＝3590、残り 2086 ÷ 14日 ＝ 149
+    expect(rq).toMatchObject({ sets: 3, goal: 3590, rest: 2086, remainingDays: 14, dailyQuota: 149, earned: 0, totalAmount: 3000 });
+  });
+
+  it("目標に届いていたら残り 0", () => {
+    expect(calcRepeatQuota(withRepeat, 1, 2200, allDays)).toMatchObject({ rest: 0, dailyQuota: 0, earned: 1 });
+  });
+
+  it("日数の数え方はステージ型ノルマと同じ（12/17 解放なら 13.5 日）", () => {
+    const later: Stage = { ...stage4, repeat };
+    expect(calcRepeatQuota(later, 1, 0, allDays)?.remainingDays).toBe(13.5);
+  });
+
+  it("セット数が 0 や、繰り返し報酬がないステージは null（今までの表示のまま）", () => {
+    expect(calcRepeatQuota(withRepeat, 0, 1504, allDays)).toBeNull();
+    expect(calcRepeatQuota(stage1, 3, 1504, allDays)).toBeNull();
+  });
+
+  it("交換札のノルマは、繰り返し報酬があっても変わらない", () => {
+    const a = calcStageQuotas(event, [300, 0, 0], 0, allDays);
+    const b = calcStageQuotas({ ...event, stages: [withRepeat, stage4, stage9] }, [300, 0, 0], 0, allDays);
+    expect(b.stages[0]).toMatchObject({ goal: a.stages[0].goal, dailyQuota: a.stages[0].dailyQuota });
   });
 });

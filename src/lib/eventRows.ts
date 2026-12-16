@@ -26,7 +26,25 @@ export type StageRow = {
   stage_no: number;
   name: string;
   open_at: string;
+  // 繰り返し報酬（0003_stage_repeat_rewards.sql。なければ空）
+  repeat_item_name?: string | null; // 素材名
+  repeat_quantity?: number | null; // 1回でもらえる数
+  repeat_start_points?: number | null; // 繰り返しが始まるステージポイント
+  repeat_interval?: number | null; // 何ポイントごとか
+  repeat_icon_url?: string | null; // 画像（この報酬だけの画像、なければ素材の画像）
 };
+
+// 繰り返し報酬の行を、画面で使う形にする（4つそろっていなければ「なし」）
+export function stageRepeatOf(s: StageRow) {
+  if (!s.repeat_item_name || !s.repeat_quantity || s.repeat_start_points == null || !s.repeat_interval) return undefined;
+  return {
+    name: rewardName(s.repeat_item_name, s.repeat_quantity),
+    image: s.repeat_icon_url ?? FALLBACK_ICON,
+    amount: s.repeat_quantity,
+    startPoints: s.repeat_start_points,
+    interval: s.repeat_interval,
+  };
+}
 
 export type RewardRow = {
   event_id: string;
@@ -104,6 +122,7 @@ export function rowsToEvents(eventRows: EventRow[], rewardRows: RewardRow[], sta
                 tickets: r.is_ticket ? r.quantity : 0, // 交換札×2 なら 2 枚
               }))
               .sort((a, b) => a.requiredPoints - b.requiredPoints),
+            ...(stageRepeatOf(s) ? { repeat: stageRepeatOf(s) } : {}),
           })),
       };
     }

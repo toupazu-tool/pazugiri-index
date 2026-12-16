@@ -65,9 +65,12 @@ async function loadFromDb(filter: { published: true } | { id: string }): Promise
     params,
   )) as RewardRow[];
   const stageRows = (await sql.query(
-    `select s.id, s.event_id, s.stage_no, s.name, ${jst("s.open_at")} as open_at
+    `select s.id, s.event_id, s.stage_no, s.name, ${jst("s.open_at")} as open_at,
+            ri.name as repeat_item_name, s.repeat_quantity, s.repeat_start_points, s.repeat_interval,
+            coalesce(s.repeat_icon_url, ri.icon_url) as repeat_icon_url
        from event_stages s
        join events e on e.id = s.event_id
+       left join items ri on ri.id = s.repeat_item_id
       where ${where}
       order by s.event_id, s.stage_no`,
     params,
