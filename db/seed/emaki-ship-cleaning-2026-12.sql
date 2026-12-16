@@ -4,26 +4,55 @@
 -- ステージは 9 つ。1〜3 は初日から、4 は 12/17 0:00、以降 1 日 1 つずつ、9 は 12/22 0:00 に解放
 -- 交換札 9 枚で、交換所の五虎退(ほうき係)と交換できる
 -- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜3 だけ。4〜9 はわかったら管理画面で足す）
---   ※素材の名前（木材、本、花、巻物…）は短く書いた仮の名前。正式な名前とアイコンは管理画面の「素材」で直せる
+--   ※緑の足跡の写真は「大掃除1日目の思い出」。家の形の札は二級絵馬「【絵馬】師走の大掃除」
+--   ※巻物のように見える白い虎の絵（×50）の正式名は未確認なので、仮の名前「巻物」のまま
 -- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は入れない
 -- 0002_stage_events.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
 begin;
+-- 先に仮の名前で入っている素材があれば、正式な名前に直す（報酬は素材の id でつながっているので、名前を変えても外れない）
+update items set name = '大掃除1日目の思い出'
+ where name = '本'
+   and not exists (select 1 from items where name = '大掃除1日目の思い出');
+update items set name = '【絵馬】師走の大掃除'
+ where name = '五虎退カード'
+   and not exists (select 1 from items where name = '【絵馬】師走の大掃除');
+
 insert into items (name, kind, icon_url) values
   ('小判', 'koban', '/rewards/icons/koban.svg'),
-  ('交換札', 'other', null),
-  ('五虎退カード', 'other', null),
-  ('木材', 'material', null),
-  ('本', 'material', null),
-  ('花', 'material', null),
-  ('ろうそく', 'material', null),
-  ('葉', 'material', null),
-  ('巻物', 'material', null),
-  ('銀', 'material', null),
-  ('薬', 'material', null),
-  ('杯', 'material', null),
-  ('石', 'material', null),
-  ('きのこ', 'material', null)
+  ('交換札', 'other', '/rewards/icons/koukanfuda.svg'),
+  ('【絵馬】師走の大掃除', 'other', '/rewards/icons/ema-issun.svg'),
+  ('木材', 'material', '/rewards/icons/wood.svg'),
+  ('大掃除1日目の思い出', 'other', '/rewards/icons/memory-cleaning-day1.svg'),
+  ('花', 'material', '/rewards/icons/flower.svg'),
+  ('ろうそく', 'material', '/rewards/icons/bamboo-candle.svg'),
+  ('葉', 'material', '/rewards/icons/leaves.svg'),
+  ('巻物', 'material', '/rewards/icons/scroll-tiger.svg'),
+  ('銀', 'material', '/rewards/icons/silver.svg'),
+  ('薬', 'material', '/rewards/icons/medicine.svg'),
+  ('杯', 'material', '/rewards/icons/cup.svg'),
+  ('石', 'material', '/rewards/icons/stone.svg'),
+  ('きのこ', 'material', '/rewards/icons/mushroom.svg')
 on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.icon_url);
+
+-- アイコンがまだ無い素材にだけ、今回作ったアイコンを入れる（すでに付いているアイコンは変えない）
+update items set icon_url = v.icon_url
+from (values
+  ('交換札', '/rewards/icons/koukanfuda.svg'),
+  ('【絵馬】師走の大掃除', '/rewards/icons/ema-issun.svg'),
+  ('木材', '/rewards/icons/wood.svg'),
+  ('大掃除1日目の思い出', '/rewards/icons/memory-cleaning-day1.svg'),
+  ('花', '/rewards/icons/flower.svg'),
+  ('ろうそく', '/rewards/icons/bamboo-candle.svg'),
+  ('葉', '/rewards/icons/leaves.svg'),
+  ('巻物', '/rewards/icons/scroll-tiger.svg'),
+  ('銀', '/rewards/icons/silver.svg'),
+  ('薬', '/rewards/icons/medicine.svg'),
+  ('杯', '/rewards/icons/cup.svg'),
+  ('石', '/rewards/icons/stone.svg'),
+  ('きのこ', '/rewards/icons/mushroom.svg'),
+  ('小判', '/rewards/icons/koban.svg')
+) as v(name, icon_url)
+where items.name = v.name and items.icon_url is null;
 
 insert into events (slug, name, event_type, category, start_at, end_at, reward_end_at, point_unit, status, source_url,
                     ticket_item_id, ticket_required, ticket_goal_name)
@@ -63,36 +92,36 @@ insert into event_rewards (event_id, stage_id, item_id, quantity, required_point
 select e.id, s.id, i.id, v.quantity, v.points, v.sort_order
 from (values
   (1, '木材', 5, 80, 10),
-  (1, '本', 1, 160, 20),
+  (1, '大掃除1日目の思い出', 1, 160, 20),
   (1, '花', 5, 260, 30),
   (1, '小判', 200, 370, 40),
   (1, 'ろうそく', 1, 480, 50),
   (1, '葉', 3, 610, 60),
   (1, '小判', 500, 750, 70),
-  (1, '五虎退カード', 1, 900, 80),
+  (1, '【絵馬】師走の大掃除', 1, 900, 80),
   (1, '交換札', 1, 1050, 90),
   (1, '巻物', 50, 1220, 100),
-  (1, '本', 1, 1400, 110),
+  (1, '大掃除1日目の思い出', 1, 1400, 110),
   (2, '銀', 2, 90, 10),
   (2, '小判', 200, 200, 20),
-  (2, '本', 1, 320, 30),
+  (2, '大掃除1日目の思い出', 1, 320, 30),
   (2, '薬', 2, 450, 40),
   (2, '交換札', 1, 600, 50),
   (2, '薬', 2, 760, 60),
   (2, '杯', 2, 930, 70),
   (2, '巻物', 50, 1120, 80),
   (2, '銀', 2, 1320, 90),
-  (2, '本', 1, 1540, 100),
-  (3, '本', 1, 100, 10),
+  (2, '大掃除1日目の思い出', 1, 1540, 100),
+  (3, '大掃除1日目の思い出', 1, 100, 10),
   (3, '石', 3, 220, 20),
   (3, '小判', 700, 350, 30),
   (3, '石', 3, 490, 40),
-  (3, '五虎退カード', 1, 650, 50),
+  (3, '【絵馬】師走の大掃除', 1, 650, 50),
   (3, 'きのこ', 3, 830, 60),
   (3, '交換札', 1, 1020, 70),
   (3, '巻物', 50, 1220, 80),
   (3, '巻物', 50, 1440, 90),
-  (3, '本', 1, 1680, 100)
+  (3, '大掃除1日目の思い出', 1, 1680, 100)
 ) as v(stage_no, item_name, quantity, points, sort_order)
 join events e on e.slug = 'emaki-ship-cleaning-2026-12'
 join event_stages s on s.event_id = e.id and s.stage_no = v.stage_no
