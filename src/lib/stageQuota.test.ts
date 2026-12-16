@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Stage, StageEvent } from "./events";
-import { calcRepeatQuota, calcStageQuotas, calcStageRemainingDays, repeatGoalPoints, repeatSetsEarned, stageDayWeight, stageTicketGoal, ticketsLeftInStage } from "./stageQuota";
+import { calcRepeatQuota, calcStageQuotas, calcStageRemainingDays, defaultStageGoalReward, formatStageGoals, parseStageGoals, repeatGoalPoints, repeatSetsEarned, resolveStageGoal, stageDayWeight, stageTicketGoal, ticketsLeftInStage } from "./stageQuota";
 import { listEventDates } from "./sharedResult";
 
 // 絵巻船の大掃除と同じ形（12/16 18:00〜12/30 12:59、ステージ1は初日から、ステージ4は12/17 0:00から）
@@ -134,5 +134,88 @@ describe("繰り返し報酬のセット数", () => {
     const a = calcStageQuotas(event, [300, 0, 0], 0, allDays);
     const b = calcStageQuotas({ ...event, stages: [withRepeat, stage4, stage9] }, [300, 0, 0], 0, allDays);
     expect(b.stages[0]).toMatchObject({ goal: a.stages[0].goal, dailyQuota: a.stages[0].dailyQuota });
+  });
+});
+
+// ステージごとの目標の報酬を選べるようにする（2026-12-17）
+describe("目標の報酬を選ぶ", () => {
+  // ステージ1：80pt 小判、1050pt 交換札、1400pt 思い出
+  it("初期値は交換札（交換札が複数なら、いちばん高い到達ポイントの交換札）", () => {
+    expect(defaultStageGoalReward(stage1)?.requiredPoints).toBe(1050);
+    const two: Stage = { ...stage1, rewards: [reward(100), reward(300, 1), reward(700, 2), reward(900)] };
+    expect(defaultStageGoalReward(two)?.requiredPoints).toBe(700);
+    expect(defaultStageGoalReward(stage9)).toBeNull();
+  });
+
+  it("選んでいない・交換札と同じ・そのステージにないポイントなら初期値のまま", () => {
+    expect(resolveStageGoal(stage1, null)).toMatchObject({ custom: false, reward: { requiredPoints: 1050 } });
+    expect(resolveStageGoal(stage1, 1050)).toMatchObject({ custom: false, reward: { requiredPoints: 1050 } });
+    expect(resolveStageGoal(stage1, 999)).toMatchObject({ custom: false, reward: { requiredPoints: 1050 } });
+    expect(resolveStageGoal(stage1, 1400)).toMatchObject({ custom: true, reward: { requiredPoints: 1400 } });
+  });
+
+  it("目標を省略すると、今までと同じ結果（交換札まで）", () => {
+    const a = calcStageQuotas(event, [300, 0, 0], 0, allDays);
+    const b = calcStageQuotas(event, [300, 0, 0], 0, allDays, [null, null, null]);
+    expect(b).toEqual(a);
+    expect(a.stages[0]).toMatchObject({ goal: 1050, goalCustom: false, dailyQuota: 54, status: "todo" });
+  });
+
+  it("選んだ報酬の到達ポイントを目標にして、1日の目安を出す（日数の数え方は同じ）", () => {
+    // ステージ1：1400pt まで、今 300pt → 残り 1100 ÷ 14日 ＝ 78.5… → 79
+    const result = calcStageQuotas(event, [300, 0, 0], 0, allDays, [1400, null, null]);
+    expect(result.stages[0]).toMatchObject({ goal: 1400, goalCustom: true, rest: 1100, remainingDays: 14, dailyQuota: 79, status: "todo" });
+    expect(result.stages[0].goalReward?.requiredPoints).toBe(1400);
+    // 変えていないステージ4は今までどおり
+    expect(result.stages[1]).toMatchObject({ goal: 900, goalCustom: false, dailyQuota: 67 });
+  });
+
+  it("交換札より手前の報酬も目標にできる", () => {
+    // 80pt まで、今 0pt → 80 ÷ 14日 ＝ 5.7… → 6
+    expect(calcStageQuotas(event, [0, 0, 0], 0, allDays, [80]).stages[0]).toMatchObject({ goal: 80, rest: 80, dailyQuota: 6, status: "todo" });
+  });
+
+  it("交換札をもらい終えていても、選んだ報酬に届いていなければ、その報酬までの目安を出す", () => {
+    // 今 1050pt で交換札はもらえた。目標 1400pt → 残り 350 ÷ 14日 ＝ 25
+    expect(calcStageQuotas(event, [1050, 0, 0], 1, allDays).stages[0].status).toBe("done");
+    expect(calcStageQuotas(event, [1050, 0, 0], 1, allDays, [1400]).stages[0]).toMatchObject({ status: "todo", rest: 350, dailyQuota: 25 });
+  });
+
+  it("持っている交換札が必要な枚数に届いていても、選んだ報酬までの目安を出す（初期値のステージは今までどおり達成）", () => {
+    const result = calcStageQuotas(event, [0, 0, 0], 9, allDays, [1400, null, null]);
+    expect(result.stages[0]).toMatchObject({ status: "todo", goal: 1400, dailyQuota: 100 });
+    expect(result.stages[1].status).toBe("done");
+  });
+
+  it("選んだ報酬に届いていれば達成", () => {
+    expect(calcStageQuotas(event, [1400, 0, 0], 9, allDays, [1400]).stages[0]).toMatchObject({ status: "done", rest: 0, dailyQuota: 0 });
+    expect(calcStageQuotas(event, [1500, 0, 0], 0, allDays, [1400]).stages[0]).toMatchObject({ status: "done" });
+  });
+
+  it("交換札の報酬がないステージは、報酬を選べばノルマを出す（選ばなければ今までどおり noTicket）", () => {
+    const noTicket: Stage = { no: 2, name: "", openAt: start, rewards: [reward(100), reward(300)] };
+    const ev = { ...event, stages: [noTicket, stage1] };
+    expect(calcStageQuotas(ev, [0, 0], 0, allDays).stages[0].status).toBe("noTicket");
+    // 300pt ÷ 14日 ＝ 21.4… → 22
+    expect(calcStageQuotas(ev, [0, 0], 0, allDays, [300]).stages[0]).toMatchObject({ status: "todo", goal: 300, goalCustom: true, dailyQuota: 22 });
+  });
+
+  it("報酬が準備中のステージは、目標を入れても準備中のまま", () => {
+    expect(calcStageQuotas(event, [0, 0, 0], 0, allDays, [null, null, 500]).stages[2].status).toBe("preparing");
+  });
+
+  it("交換札の「あと何枚」は、目標を変えても変わらない", () => {
+    const a = calcStageQuotas(event, [300, 0, 0], 2, allDays);
+    const b = calcStageQuotas(event, [300, 0, 0], 2, allDays, [1400, 500, null]);
+    expect(b.ticketsNeeded).toBe(a.ticketsNeeded);
+    expect(b.ticketsObtainable).toBe(a.ticketsObtainable);
+  });
+
+  it("保存・共有リンクの文字との行き来（初期値は空。全部初期値なら空文字）", () => {
+    expect(parseStageGoals(",1400,,,500", 5)).toEqual([null, 1400, null, null, 500]);
+    expect(parseStageGoals(null, 3)).toEqual([null, null, null]);
+    expect(parseStageGoals("abc,-1", 2)).toEqual([null, null]);
+    expect(formatStageGoals([null, 1400, null])).toBe(",1400,");
+    expect(formatStageGoals([null, null])).toBe("");
   });
 });
