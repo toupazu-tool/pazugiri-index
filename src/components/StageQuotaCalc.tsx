@@ -262,6 +262,18 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
             ))}
           </p>
           <p className="mt-2 text-xs text-notebook-muted">ゲーム内の交換所の右上に出ている枚数を入れてください。</p>
+          {/* 交換札の枚数は交換所の右上にあるので、その場所の切り抜きを添える */}
+          <figure className="mt-3">
+            <Image
+              src="/images/koukanfuda-location.png"
+              alt="交換所の画面。右上に交換札のアイコンと、持っている枚数が出ています"
+              width={375}
+              height={155}
+              className="h-auto w-full max-w-xs rounded-lg border border-notebook-line"
+              unoptimized
+            />
+            <figcaption className="mt-1 text-xs text-notebook-muted">交換所の右上に、持っている{ticket.name}の枚数が出ています。</figcaption>
+          </figure>
         </section>
 
         {/* 02 ステージのタブ。縦に並べると長いので、押したステージだけを出す */}

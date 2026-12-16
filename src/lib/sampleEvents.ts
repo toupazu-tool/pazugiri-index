@@ -21,19 +21,19 @@ export const sampleEvents: EventData[] = [
     ],
   },
   // 絵巻船の大掃除（ステージ型）。DB がなくても npm run dev で画面を確かめられるように置いておく
-  // 中身は db/seed/emaki-ship-cleaning-2026-12.sql と同じ（ステージ1〜3の報酬だけ。開始の 15:00 は仮）
+  // 中身は db/seed/emaki-ship-cleaning-2026-12.sql と同じ（ステージ1〜3の報酬だけ。開始は 18:00）
   {
     slug: "emaki-ship-cleaning-2026-12",
     name: "絵巻船の大掃除",
     type: "stage",
     category: "大掃除",
-    start: "2026-12-16T15:00:00+09:00",
+    start: "2026-12-16T18:00:00+09:00",
     end: "2026-12-30T13:00:00+09:00",
     rewardEnd: "2027-01-06T13:00:00+09:00",
     ticket: { name: "交換札", required: 9, goal: "五虎退(ほうき係)", image: "/icon.png" },
     stages: [
       {
-        no: 1, name: "煤を払おう", openAt: "2026-12-16T15:00:00+09:00",
+        no: 1, name: "煤を払おう", openAt: "2026-12-16T18:00:00+09:00",
         rewards: [
           { name: "木材×5", requiredPoints: 80, image: "/icon.png", amount: 5, tickets: 0 },
           { name: "本", requiredPoints: 160, image: "/icon.png", amount: 1, tickets: 0 },
@@ -49,7 +49,7 @@ export const sampleEvents: EventData[] = [
         ],
       },
       {
-        no: 2, name: "サビを磨こう", openAt: "2026-12-16T15:00:00+09:00",
+        no: 2, name: "サビを磨こう", openAt: "2026-12-16T18:00:00+09:00",
         rewards: [
           { name: "銀×2", requiredPoints: 90, image: "/icon.png", amount: 2, tickets: 0 },
           { name: "小判×200", requiredPoints: 200, image: "/rewards/icons/koban.svg", amount: 200, tickets: 0 },
@@ -64,7 +64,7 @@ export const sampleEvents: EventData[] = [
         ],
       },
       {
-        no: 3, name: "大物もやろう", openAt: "2026-12-16T15:00:00+09:00",
+        no: 3, name: "大物もやろう", openAt: "2026-12-16T18:00:00+09:00",
         rewards: [
           { name: "本", requiredPoints: 100, image: "/icon.png", amount: 1, tickets: 0 },
           { name: "石×3", requiredPoints: 220, image: "/icon.png", amount: 3, tickets: 0 },

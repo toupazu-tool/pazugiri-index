@@ -3,8 +3,8 @@ import type { Stage, StageEvent } from "./events";
 import { calcStageQuotas, calcStageRemainingDays, stageDayWeight, stageTicketGoal, ticketsLeftInStage } from "./stageQuota";
 import { listEventDates } from "./sharedResult";
 
-// 絵巻船の大掃除と同じ形（12/16 15:00〜12/30 12:59、ステージ1は初日から、ステージ4は12/17 0:00から）
-const start = "2026-12-16T15:00:00+09:00";
+// 絵巻船の大掃除と同じ形（12/16 18:00〜12/30 12:59、ステージ1は初日から、ステージ4は12/17 0:00から）
+const start = "2026-12-16T18:00:00+09:00";
 const end = "2026-12-30T13:00:00+09:00";
 const allDays = listEventDates(start, end).map((date) => ({ date, playable: true }));
 

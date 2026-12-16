@@ -1,6 +1,6 @@
 -- 絵巻船の大掃除（2026年12月）の初期データ（ステージ型。下書きで入れる。公開は管理画面から）
 -- 期間：2026/12/16（水）メンテ後〜12/30（水）12:59、報酬の受け取りと交換所は 2027/1/6（水）12:59 まで
---   ※開始時刻は「メンテ後」としか出ていないので、仮に 15:00 にしてある。わかったら管理画面で直す
+--   ※開始時刻は 18:00（木村さん確認）
 -- ステージは 9 つ。1〜3 は初日から、4 は 12/17 0:00、以降 1 日 1 つずつ、9 は 12/22 0:00 に解放
 -- 交換札 9 枚で、交換所の五虎退(ほうき係)と交換できる
 -- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜3 だけ。4〜9 はわかったら管理画面で足す）
@@ -28,7 +28,7 @@ on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.ic
 insert into events (slug, name, event_type, category, start_at, end_at, reward_end_at, point_unit, status, source_url,
                     ticket_item_id, ticket_required, ticket_goal_name)
 values ('emaki-ship-cleaning-2026-12', '絵巻船の大掃除', 'stage', '大掃除',
-        '2026-12-16T15:00:00+09:00', '2026-12-30T13:00:00+09:00', '2027-01-06T13:00:00+09:00', 'pt', 'draft',
+        '2026-12-16T18:00:00+09:00', '2026-12-30T13:00:00+09:00', '2027-01-06T13:00:00+09:00', 'pt', 'draft',
         'https://prtimes.jp/main/html/rd/p/000006657.000032953.html',
         (select id from items where name = '交換札'), 9, '五虎退(ほうき係)')
 on conflict (slug) do update set name = excluded.name, event_type = excluded.event_type, category = excluded.category,
@@ -41,9 +41,9 @@ on conflict (slug) do update set name = excluded.name, event_type = excluded.eve
 insert into event_stages (event_id, stage_no, name, open_at)
 select e.id, v.stage_no, v.name, v.open_at::timestamptz
 from (values
-  (1, '煤を払おう', '2026-12-16T15:00:00+09:00'),
-  (2, 'サビを磨こう', '2026-12-16T15:00:00+09:00'),
-  (3, '大物もやろう', '2026-12-16T15:00:00+09:00'),
+  (1, '煤を払おう', '2026-12-16T18:00:00+09:00'),
+  (2, 'サビを磨こう', '2026-12-16T18:00:00+09:00'),
+  (3, '大物もやろう', '2026-12-16T18:00:00+09:00'),
   (4, '', '2026-12-17T00:00:00+09:00'),
   (5, '', '2026-12-18T00:00:00+09:00'),
   (6, '', '2026-12-19T00:00:00+09:00'),

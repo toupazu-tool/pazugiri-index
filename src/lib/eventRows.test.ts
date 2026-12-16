@@ -53,13 +53,13 @@ describe("rowsToEvents", () => {
 describe("rowsToEvents（ステージ型）", () => {
   const stageEventRow: EventRow = {
     id: "e3", slug: "emaki-ship-cleaning-2026-12", name: "絵巻船の大掃除", event_type: "stage", category: "大掃除",
-    point_unit: "pt", start_at: "2026-12-16T15:00:00+09:00", end_at: "2026-12-30T13:00:00+09:00",
+    point_unit: "pt", start_at: "2026-12-16T18:00:00+09:00", end_at: "2026-12-30T13:00:00+09:00",
     reward_end_at: "2027-01-06T13:00:00+09:00",
     ticket_item_name: "交換札", ticket_icon_url: null, ticket_required: 9, ticket_goal_name: "五虎退(ほうき係)",
   };
   const stageRows: StageRow[] = [
-    { id: "s2", event_id: "e3", stage_no: 2, name: "サビを磨こう", open_at: "2026-12-16T15:00:00+09:00" },
-    { id: "s1", event_id: "e3", stage_no: 1, name: "煤を払おう", open_at: "2026-12-16T15:00:00+09:00" },
+    { id: "s2", event_id: "e3", stage_no: 2, name: "サビを磨こう", open_at: "2026-12-16T18:00:00+09:00" },
+    { id: "s1", event_id: "e3", stage_no: 1, name: "煤を払おう", open_at: "2026-12-16T18:00:00+09:00" },
     { id: "s4", event_id: "e3", stage_no: 4, name: "", open_at: "2026-12-17T00:00:00+09:00" },
   ];
   const stageRewards: RewardRow[] = [
