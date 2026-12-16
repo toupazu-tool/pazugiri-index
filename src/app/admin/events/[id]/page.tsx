@@ -5,13 +5,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/adminAuth";
 import { getEvent, listItems, listRewards, listStages, type AdminEvent, type AdminItem, type AdminReward, type AdminStage } from "@/lib/adminData";
-import { addReward, addStage, deleteReward, deleteStage, setEventStatus, updateEvent, updateReward, updateStage } from "../../actions";
+import { addReward, addStage, clearStageRepeat, deleteReward, deleteStage, saveStageRepeat, setEventStatus, updateEvent, updateReward, updateStage } from "../../actions";
 import { EventForm } from "../../EventForm";
 import { Field, KIND_LABELS, Notice, TYPE_LABELS, buttonClass, dangerButtonClass, inputClass, subButtonClass } from "../../ui";
 
-function ItemSelect({ items, value }: { items: AdminItem[]; value?: string }) {
+function ItemSelect({ items, value, name = "item_id" }: { items: AdminItem[]; value?: string; name?: string }) {
   return (
-    <select name="item_id" required defaultValue={value ?? ""} className={inputClass}>
+    <select name={name} required defaultValue={value ?? ""} className={inputClass}>
       <option value="" disabled>素材を選ぶ</option>
       {items.map((item) => (
         <option key={item.id} value={item.id}>
@@ -113,6 +113,33 @@ function AddRewardForm({ event, items, stage }: { event: AdminEvent; items: Admi
   );
 }
 
+// 繰り返し報酬（1ステージに1つ）。最後の到達報酬のあと、決まったポイントごとに何度でももらえる
+// 交換札の1日ノルマには入らない。ユーザー画面では報酬として出し、ほしい人だけセット数で別枠の目安を出す
+function StageRepeatForm({ event, stage, items, lastPoints }: { event: AdminEvent; stage: AdminStage; items: AdminItem[]; lastPoints: number | null }) {
+  const has = stage.repeat_item_id !== null;
+  const unit = event.point_unit;
+  return (
+    <form action={saveStageRepeat} className="rounded-lg border-2 border-dashed border-brand-yellow bg-[#fffbea] p-3">
+      <input type="hidden" name="id" value={stage.id} />
+      <input type="hidden" name="event_id" value={event.id} />
+      <input type="hidden" name="tab" value={stage.stage_no} />
+      <p className="mb-2 text-xs text-notebook-muted">
+        {has ? "登録済み。直すときは数字を変えて「保存」。" : "まだありません。わかったら入れてください（例：1400ptのあと、730ptごとに 小判×1000）。"}
+        間隔は「今のステージpt − 開始pt ＋ あと◯pt」で出せます。
+      </p>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="w-56 text-xs font-bold">素材<ItemSelect items={items} name="repeat_item_id" value={stage.repeat_item_id ?? undefined} /></label>
+        <label className="w-24 text-xs font-bold">数（1回）<input name="repeat_quantity" type="number" min={1} required defaultValue={stage.repeat_quantity ?? ""} className={inputClass} /></label>
+        <label className="w-32 text-xs font-bold">開始ステージ{unit}<input name="repeat_start_points" type="number" min={0} required defaultValue={stage.repeat_start_points ?? lastPoints ?? ""} className={inputClass} /></label>
+        <label className="w-28 text-xs font-bold">何{unit}ごと<input name="repeat_interval" type="number" min={1} required defaultValue={stage.repeat_interval ?? ""} className={inputClass} /></label>
+        <label className="w-48 text-xs font-bold">画像（任意）<input name="repeat_icon_url" defaultValue={stage.repeat_icon_url ?? ""} placeholder="/rewards/icons/◯◯.svg" className={inputClass} /></label>
+        <button className={buttonClass}>保存</button>
+        {has && <button formAction={clearStageRepeat} formNoValidate className={dangerButtonClass}>消す</button>}
+      </div>
+    </form>
+  );
+}
+
 // 「2026-12-21T00:00」の次の日の 0:00（ステージを足すときの、解放日時の初期値）
 function nextDayStart(value: string): string {
   const next = new Date(new Date(`${value.slice(0, 10)}T12:00:00+09:00`).getTime() + 24 * 60 * 60 * 1000);
@@ -147,7 +174,7 @@ function StageSection({ event, stages, rewards, items, selected }: { event: Admi
           return (
             <Link key={s.id} href={`?stage=${s.stage_no}`} aria-current={s.id === current?.id ? "page" : undefined} className={tabClass(s.id === current?.id)}>
               <span className="text-base font-extrabold leading-none">{s.stage_no}</span>
-              <span className="mt-0.5 leading-none">{rewards.some((r) => r.stage_id === s.id) ? (count > 0 ? `札×${count}` : "報酬あり") : "準備中"}</span>
+              <span className="mt-0.5 leading-none">{rewards.some((r) => r.stage_id === s.id) ? (count > 0 ? `札×${count}` : "報酬あり") : "準備中"}{s.repeat_item_id ? "🔁" : ""}</span>
             </Link>
           );
         })}
@@ -187,6 +214,13 @@ function StageSection({ event, stages, rewards, items, selected }: { event: Admi
             <RewardTable event={event} rewards={stageRewards} items={items} tab={current.stage_no} />
             <h4 className="mt-4 mb-2 text-xs font-extrabold">ステージ{current.stage_no}に報酬を足す</h4>
             <AddRewardForm event={event} items={items} stage={current} />
+            <h4 className="mt-4 mb-2 text-xs font-extrabold">ステージ{current.stage_no}の繰り返し報酬</h4>
+            <StageRepeatForm
+              event={event}
+              stage={current}
+              items={items}
+              lastPoints={stageRewards.reduce<number | null>((max, r) => (r.required_points !== null && (max === null || r.required_points > max) ? r.required_points : max), null)}
+            />
           </>
         )}
       </div>

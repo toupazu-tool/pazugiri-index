@@ -3,11 +3,17 @@
 --   ※開始時刻は 18:00（木村さん確認）
 -- ステージは 9 つ。1〜3 は初日から、4 は 12/17 0:00、以降 1 日 1 つずつ、9 は 12/22 0:00 に解放
 -- 交換札 9 枚で、交換所の五虎退(ほうき係)と交換できる
--- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜3 だけ。4〜9 はわかったら管理画面で足す）
---   ※緑の足跡の写真は「大掃除1日目の思い出」。家の形の札は二級絵馬「【絵馬】師走の大掃除」
+-- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜4。5〜9 はわかったら管理画面で足す）
+--   ※緑の足跡の写真は、ステージ1〜3では「大掃除1日目の思い出」、ステージ4では「大掃除2日目の思い出」。アイコンは同じ
+--   ※家の形の札は二級絵馬「【絵馬】師走の大掃除」
+--   ※ステージ4の120pt、葉っぱのついた枝は「木の枝」。1270ptの瓶は既存の「赤の絵具」
 --   ※白い虎の絵が描かれた巻物（×50）は「五虎退(ほうき係)の強化片」。アイコンは既存の強化片 shard.svg
--- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は入れない
--- 0002_stage_events.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
+-- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は、わかっているステージ 1〜3 だけ入れる
+--   ステージ1：1400pt のあと 730pt ごとに 小判×1000（スクショ：今 1504pt・あと 626pt → (1504-1400)+626 = 730）
+--   ステージ2：1540pt のあと 730pt ごとに 小判×1200（スクショ：今 1656pt・あと 614pt → (1656-1540)+614 = 730）
+--   ステージ3：1680pt のあと 730pt ごとに 絵馬Pt×10（スクショ：今 1840pt・あと 570pt → (1840-1680)+570 = 730。木村さん確認：絵馬Pt）
+--   ※交換札の1日ノルマには入れない（画面では報酬として出し、ほしい人だけセット数で別枠の目安を出す）
+-- 0002_stage_events.sql と 0003_stage_repeat_rewards.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
 begin;
 -- 先に仮の名前で入っている素材があれば、正式な名前に直す（報酬は素材の id でつながっているので、名前を変えても外れない）
 update items set name = '大掃除1日目の思い出'
@@ -49,7 +55,11 @@ insert into items (name, kind, icon_url) values
   ('油', 'material', '/rewards/icons/oil.svg'),
   ('ネジ', 'material', '/rewards/icons/screw.svg'),
   ('火打ち石', 'material', '/rewards/icons/flint.svg'),
-  ('きのこ', 'material', '/rewards/icons/mushroom.svg')
+  ('きのこ', 'material', '/rewards/icons/mushroom.svg'),
+  ('木の枝', 'material', '/rewards/icons/tree-branch.svg'),
+  ('大掃除2日目の思い出', 'other', '/rewards/icons/memory-cleaning-day1.svg'),
+  ('赤の絵具', 'material', '/rewards/icons/red-paint.svg'),
+  ('絵馬Pt', 'other', '/rewards/icons/ema-points.svg')
 on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.icon_url);
 
 -- アイコンがまだ無い素材にだけ、今回作ったアイコンを入れる（すでに付いているアイコンは変えない）
@@ -68,7 +78,10 @@ from (values
   ('ネジ', '/rewards/icons/screw.svg'),
   ('火打ち石', '/rewards/icons/flint.svg'),
   ('きのこ', '/rewards/icons/mushroom.svg'),
-  ('小判', '/rewards/icons/koban.svg')
+  ('小判', '/rewards/icons/koban.svg'),
+  ('木の枝', '/rewards/icons/tree-branch.svg'),
+  ('大掃除2日目の思い出', '/rewards/icons/memory-cleaning-day1.svg'),
+  ('赤の絵具', '/rewards/icons/red-paint.svg')
 ) as v(name, icon_url)
 where items.name = v.name and items.icon_url is null;
 
@@ -84,14 +97,14 @@ on conflict (slug) do update set name = excluded.name, event_type = excluded.eve
   ticket_goal_name = excluded.ticket_goal_name;
 -- ※ status は上書きしない（公開したあとに流し直しても、下書きに戻らないように）
 
--- ステージ（名前がまだわからない 4〜9 は空）
+-- ステージ（名前がまだわからない 5〜9 は空）
 insert into event_stages (event_id, stage_no, name, open_at)
 select e.id, v.stage_no, v.name, v.open_at::timestamptz
 from (values
   (1, '煤を払おう', '2026-12-16T18:00:00+09:00'),
   (2, 'サビを磨こう', '2026-12-16T18:00:00+09:00'),
   (3, '大物もやろう', '2026-12-16T18:00:00+09:00'),
-  (4, '', '2026-12-17T00:00:00+09:00'),
+  (4, '探し物はなんですか？', '2026-12-17T00:00:00+09:00'),
   (5, '', '2026-12-18T00:00:00+09:00'),
   (6, '', '2026-12-19T00:00:00+09:00'),
   (7, '', '2026-12-20T00:00:00+09:00'),
@@ -101,11 +114,11 @@ from (values
 cross join (select id from events where slug = 'emaki-ship-cleaning-2026-12') e
 on conflict (event_id, stage_no) do update set name = coalesce(nullif(excluded.name, ''), event_stages.name), open_at = excluded.open_at;
 
--- ステージ 1〜3 の到達報酬（入れ直す）
+-- ステージ 1〜4 の到達報酬（入れ直す）
 delete from event_rewards
  where event_id = (select id from events where slug = 'emaki-ship-cleaning-2026-12')
    and stage_id in (select s.id from event_stages s join events e on e.id = s.event_id
-                     where e.slug = 'emaki-ship-cleaning-2026-12' and s.stage_no in (1, 2, 3));
+                     where e.slug = 'emaki-ship-cleaning-2026-12' and s.stage_no in (1, 2, 3, 4));
 insert into event_rewards (event_id, stage_id, item_id, quantity, required_points, sort_order)
 select e.id, s.id, i.id, v.quantity, v.points, v.sort_order
 from (values
@@ -139,9 +152,29 @@ from (values
   (3, '交換札', 1, 1020, 70),
   (3, '五虎退(ほうき係)の強化片', 50, 1220, 80),
   (3, '五虎退(ほうき係)の強化片', 50, 1440, 90),
-  (3, '大掃除1日目の思い出', 1, 1680, 100)
+  (3, '大掃除1日目の思い出', 1, 1680, 100),
+  (4, '木の枝', 10, 120, 10),
+  (4, '小判', 600, 260, 20),
+  (4, '大掃除2日目の思い出', 1, 420, 30),
+  (4, '【絵馬】師走の大掃除', 1, 610, 40),
+  (4, '交換札', 1, 810, 50),
+  (4, '五虎退(ほうき係)の強化片', 50, 1030, 60),
+  (4, '赤の絵具', 1, 1270, 70),
+  (4, '五虎退(ほうき係)の強化片', 50, 1540, 80),
+  (4, '大掃除2日目の思い出', 1, 1820, 90)
 ) as v(stage_no, item_name, quantity, points, sort_order)
 join events e on e.slug = 'emaki-ship-cleaning-2026-12'
 join event_stages s on s.event_id = e.id and s.stage_no = v.stage_no
 join items i on i.name = v.item_name;
+
+-- ステージ 1〜3 の繰り返し報酬（4〜9 はまだわからないので触らない）
+update event_stages s
+   set repeat_item_id = i.id, repeat_quantity = v.quantity, repeat_start_points = v.start_points, repeat_interval = v.interval_points
+  from (values
+    (1, '小判', 1000, 1400, 730),
+    (2, '小判', 1200, 1540, 730),
+    (3, '絵馬Pt', 10, 1680, 730)
+  ) as v(stage_no, item_name, quantity, start_points, interval_points),
+  events e, items i
+ where e.slug = 'emaki-ship-cleaning-2026-12' and s.event_id = e.id and s.stage_no = v.stage_no and i.name = v.item_name;
 commit;

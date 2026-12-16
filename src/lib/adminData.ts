@@ -40,6 +40,12 @@ export type AdminStage = {
   stage_no: number;
   name: string;
   open_at: string; // 「2026-12-17T00:00」の形（日本時間）
+  // 繰り返し報酬（なければ全部 null）
+  repeat_item_id: string | null; // 素材
+  repeat_quantity: number | null; // 1回でもらえる数
+  repeat_start_points: number | null; // 繰り返しが始まるステージポイント（最後の到達報酬）
+  repeat_interval: number | null; // 何ポイントごとか
+  repeat_icon_url: string | null; // この繰り返し報酬だけの画像
 };
 
 export type AdminReward = {
@@ -88,7 +94,9 @@ export async function listRewards(eventId: string): Promise<AdminReward[]> {
 
 export async function listStages(eventId: string): Promise<AdminStage[]> {
   return (await sql().query(
-    `select id, stage_no, name, ${JST("open_at")} as open_at from event_stages where event_id = $1 order by stage_no`,
+    `select id, stage_no, name, ${JST("open_at")} as open_at,
+            repeat_item_id, repeat_quantity, repeat_start_points, repeat_interval, repeat_icon_url
+       from event_stages where event_id = $1 order by stage_no`,
     [eventId],
   )) as AdminStage[];
 }

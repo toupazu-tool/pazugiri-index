@@ -21,7 +21,7 @@ export const sampleEvents: EventData[] = [
     ],
   },
   // 絵巻船の大掃除（ステージ型）。DB がなくても npm run dev で画面を確かめられるように置いておく
-  // 中身は db/seed/emaki-ship-cleaning-2026-12.sql と同じ（ステージ1〜3の報酬だけ。開始は 18:00）
+  // 中身は db/seed/emaki-ship-cleaning-2026-12.sql と同じ（ステージ1〜4の報酬、ステージ1〜3の繰り返し報酬。開始は 18:00）
   {
     slug: "emaki-ship-cleaning-2026-12",
     name: "絵巻船の大掃除",
@@ -47,6 +47,8 @@ export const sampleEvents: EventData[] = [
           { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1220, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
           { name: "大掃除1日目の思い出", requiredPoints: 1400, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
         ],
+        // 繰り返し報酬：1400pt のあと、730pt ごとに 小判×1000
+        repeat: { name: "小判×1000", image: "/rewards/icons/koban.svg", amount: 1000, startPoints: 1400, interval: 730 },
       },
       {
         no: 2, name: "サビを磨こう", openAt: "2026-12-16T18:00:00+09:00",
@@ -62,6 +64,8 @@ export const sampleEvents: EventData[] = [
           { name: "鉄×2", requiredPoints: 1320, image: "/rewards/icons/iron.svg", amount: 2, tickets: 0 },
           { name: "大掃除1日目の思い出", requiredPoints: 1540, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
         ],
+        // 繰り返し報酬：1540pt のあと、730pt ごとに 小判×1200
+        repeat: { name: "小判×1200", image: "/rewards/icons/koban.svg", amount: 1200, startPoints: 1540, interval: 730 },
       },
       {
         no: 3, name: "大物もやろう", openAt: "2026-12-16T18:00:00+09:00",
@@ -77,8 +81,23 @@ export const sampleEvents: EventData[] = [
           { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1440, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
           { name: "大掃除1日目の思い出", requiredPoints: 1680, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
         ],
+        // 繰り返し報酬：1680pt のあと、730pt ごとに 絵馬Pt×10
+        repeat: { name: "絵馬Pt×10", image: "/rewards/icons/ema-points.svg", amount: 10, startPoints: 1680, interval: 730 },
       },
-      { no: 4, name: "", openAt: "2026-12-17T00:00:00+09:00", rewards: [] },
+      {
+        no: 4, name: "探し物はなんですか？", openAt: "2026-12-17T00:00:00+09:00",
+        rewards: [
+          { name: "木の枝×10", requiredPoints: 120, image: "/rewards/icons/tree-branch.svg", amount: 10, tickets: 0 },
+          { name: "小判×600", requiredPoints: 260, image: "/rewards/icons/koban.svg", amount: 600, tickets: 0 },
+          { name: "大掃除2日目の思い出", requiredPoints: 420, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+          { name: "【絵馬】師走の大掃除", requiredPoints: 610, image: "/rewards/icons/ema-issun.svg", amount: 1, tickets: 0 },
+          { name: "交換札", requiredPoints: 810, image: "/rewards/icons/koukanfuda.svg", amount: 1, tickets: 1 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1030, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "赤の絵具", requiredPoints: 1270, image: "/rewards/icons/red-paint.svg", amount: 1, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1540, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "大掃除2日目の思い出", requiredPoints: 1820, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+        ],
+      },
       { no: 5, name: "", openAt: "2026-12-18T00:00:00+09:00", rewards: [] },
       { no: 6, name: "", openAt: "2026-12-19T00:00:00+09:00", rewards: [] },
       { no: 7, name: "", openAt: "2026-12-20T00:00:00+09:00", rewards: [] },

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="62" fill="#fdf3d6"/>
+  <!-- 丸太と同じ作り：切り口の円＋胴＋反対側の弧。横の枝は付けない -->
+  <g transform="rotate(28 64 70)">
+    <path d="M88 56H40a14 14 0 0 0 0 28h48a14 14 0 0 0 0-28z" fill="#d4622e" stroke="#a84320" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M50 63h24M50 77h22" fill="none" stroke="#b84e24" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- 右の切り口 -->
+    <circle cx="88" cy="70" r="13.2" fill="#f4d9a4" stroke="#b34a22" stroke-width="2.6"/>
+    <circle cx="88" cy="70" r="7.4" fill="none" stroke="#e0b56e" stroke-width="1.7"/>
+    <circle cx="88" cy="70" r="2.6" fill="#e6c07a"/>
+  </g>
+  <!-- 葉は前の形のまま -->
+  <g transform="translate(68 30) rotate(-12)">
+    <path d="M4 28c8-16 22-22 30-16 2 8-6 20-22 24-6 1-10-2-8-8z" fill="#6fbf4a" stroke="#3e8a32" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M8 30c6-8 14-13 22-14" fill="none" stroke="#4e9a38" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+</svg>
