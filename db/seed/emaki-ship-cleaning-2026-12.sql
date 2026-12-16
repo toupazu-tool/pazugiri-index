@@ -5,7 +5,7 @@
 -- 交換札 9 枚で、交換所の五虎退(ほうき係)と交換できる
 -- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜3 だけ。4〜9 はわかったら管理画面で足す）
 --   ※緑の足跡の写真は「大掃除1日目の思い出」。家の形の札は二級絵馬「【絵馬】師走の大掃除」
---   ※巻物のように見える白い虎の絵（×50）の正式名は未確認なので、仮の名前「巻物」のまま
+--   ※白い虎の絵が描かれた巻物（×50）は「五虎退(ほうき係)の強化片」。アイコンは既存の強化片 shard.svg
 -- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は入れない
 -- 0002_stage_events.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
 begin;
@@ -17,6 +17,10 @@ update items set name = '【絵馬】師走の大掃除'
  where name = '五虎退カード'
    and not exists (select 1 from items where name = '【絵馬】師走の大掃除');
 
+update items set name = '五虎退(ほうき係)の強化片'
+ where name = '巻物'
+   and not exists (select 1 from items where name = '五虎退(ほうき係)の強化片');
+
 insert into items (name, kind, icon_url) values
   ('小判', 'koban', '/rewards/icons/koban.svg'),
   ('交換札', 'other', '/rewards/icons/koukanfuda.svg'),
@@ -26,7 +30,7 @@ insert into items (name, kind, icon_url) values
   ('花', 'material', '/rewards/icons/flower.svg'),
   ('ろうそく', 'material', '/rewards/icons/bamboo-candle.svg'),
   ('葉', 'material', '/rewards/icons/leaves.svg'),
-  ('巻物', 'material', '/rewards/icons/scroll-tiger.svg'),
+  ('五虎退(ほうき係)の強化片', 'material', '/rewards/icons/shard.svg'),
   ('銀', 'material', '/rewards/icons/silver.svg'),
   ('薬', 'material', '/rewards/icons/medicine.svg'),
   ('杯', 'material', '/rewards/icons/cup.svg'),
@@ -44,7 +48,7 @@ from (values
   ('花', '/rewards/icons/flower.svg'),
   ('ろうそく', '/rewards/icons/bamboo-candle.svg'),
   ('葉', '/rewards/icons/leaves.svg'),
-  ('巻物', '/rewards/icons/scroll-tiger.svg'),
+  ('五虎退(ほうき係)の強化片', '/rewards/icons/shard.svg'),
   ('銀', '/rewards/icons/silver.svg'),
   ('薬', '/rewards/icons/medicine.svg'),
   ('杯', '/rewards/icons/cup.svg'),
@@ -100,7 +104,7 @@ from (values
   (1, '小判', 500, 750, 70),
   (1, '【絵馬】師走の大掃除', 1, 900, 80),
   (1, '交換札', 1, 1050, 90),
-  (1, '巻物', 50, 1220, 100),
+  (1, '五虎退(ほうき係)の強化片', 50, 1220, 100),
   (1, '大掃除1日目の思い出', 1, 1400, 110),
   (2, '銀', 2, 90, 10),
   (2, '小判', 200, 200, 20),
@@ -109,7 +113,7 @@ from (values
   (2, '交換札', 1, 600, 50),
   (2, '薬', 2, 760, 60),
   (2, '杯', 2, 930, 70),
-  (2, '巻物', 50, 1120, 80),
+  (2, '五虎退(ほうき係)の強化片', 50, 1120, 80),
   (2, '銀', 2, 1320, 90),
   (2, '大掃除1日目の思い出', 1, 1540, 100),
   (3, '大掃除1日目の思い出', 1, 100, 10),
@@ -119,8 +123,8 @@ from (values
   (3, '【絵馬】師走の大掃除', 1, 650, 50),
   (3, 'きのこ', 3, 830, 60),
   (3, '交換札', 1, 1020, 70),
-  (3, '巻物', 50, 1220, 80),
-  (3, '巻物', 50, 1440, 90),
+  (3, '五虎退(ほうき係)の強化片', 50, 1220, 80),
+  (3, '五虎退(ほうき係)の強化片', 50, 1440, 90),
   (3, '大掃除1日目の思い出', 1, 1680, 100)
 ) as v(stage_no, item_name, quantity, points, sort_order)
 join events e on e.slug = 'emaki-ship-cleaning-2026-12'
