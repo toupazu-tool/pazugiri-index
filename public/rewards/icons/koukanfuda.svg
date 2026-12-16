@@ -1,26 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <circle cx="64" cy="64" r="62" fill="#fdf3d6"/>
-  <path d="M48 34c-16 2-24 16-18 30 4 8 12 12 20 8" stroke="#2f6fbe" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <path d="M44 40c-8 5-10 14-6 22" stroke="#8eb8e6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <g transform="rotate(10 72 66)">
-    <rect x="48" y="26" width="52" height="76" rx="8" fill="#c57d32"/>
-    <rect x="53" y="31" width="42" height="66" rx="5" fill="#e0a04a"/>
-    <rect x="58" y="38" width="32" height="50" rx="3" fill="#c4843c"/>
-    <g fill="#f8e7c4">
-      <path d="M78 46 L84 50 L66 78 L60 74 Z"/>
-      <path d="M78 46 L86 44 L84 52 Z"/>
-      <path d="M56 72 L70 82 L67 86 L53 76 Z"/>
-      <path d="M58 80 L54 90 L50 86 L55 77 Z"/>
-    </g>
+  <path d="M64 18v14" stroke="#1d4e89" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="64" cy="20" r="4" fill="#1d4e89"/>
+  <path d="M64 30 100 47v43a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6V47z" fill="#9a6a3a"/>
+  <rect x="38" y="54" width="52" height="34" rx="6" fill="#fdf3d6"/>
+  <g fill="#8a5a30">
+    <path d="M50 80 L74 60 L78 64 L54 84 Z"/>
+    <path d="M74 60 L82 56 L78 66 Z"/>
+    <path d="M48 76 L58 86 L54 89 L44 79 Z"/>
+    <path d="M48 84 L44 92 L40 88 L45 81 Z"/>
   </g>
   <g fill="#f3a0c8">
-    <path d="M22 30l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z"/>
-    <path d="M104 22l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z"/>
-    <path d="M108 76l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z"/>
-    <path d="M24 90l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
-  </g>
-  <g fill="#ffd0e4">
-    <path d="M30 24l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/>
-    <path d="M112 34l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/>
+    <path d="M22 34l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z"/>
+    <path d="M104 30l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z"/>
+    <path d="M106 84l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z"/>
+    <path d="M22 88l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
   </g>
 </svg>
