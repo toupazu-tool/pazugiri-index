@@ -45,8 +45,43 @@ export type MilestoneEvent = EventBase & {
   milestones: MilestoneReward[];
 };
 
-export type EventData = ExchangeEvent | MilestoneEvent;
+// stage：ステージ型（絵巻船の大掃除のように、ステージごとにポイントと到達報酬がある）
+// ステージのポイントは、ほかのステージに移せない。到達報酬の中の「交換札」を集めて、交換所で交換する
+export type StageReward = MilestoneReward & {
+  tickets: number; // この報酬でもらえる交換札の枚数（交換札でなければ 0）
+};
+export type Stage = {
+  no: number; // ステージ番号（1〜）
+  name: string; // ステージ名（「煤を払おう」）。まだわからなければ空文字
+  openAt: string; // 解放日時（この日時から遊べる）
+  rewards: StageReward[]; // ステージポイントの到達報酬。空なら「報酬は準備中」
+};
+export type StageEvent = EventBase & {
+  type: "stage";
+  rewardEnd?: string; // 報酬の受け取り・交換所の期限（わかれば）
+  ticket: {
+    name: string; // 交換札の名前（「交換札」）
+    required: number; // 交換に必要な枚数（絵巻船の大掃除は 9）
+    goal?: string; // 交換でもらえるもの（「五虎退(ほうき係)」）
+    image: string; // 交換札の画像
+  };
+  stages: Stage[];
+};
+
+export type EventData = ExchangeEvent | MilestoneEvent | StageEvent;
 export type EventType = EventData["type"];
+// 1本のポイントでノルマを出す形（交換所型・到達型。PointCalc で使う）
+export type PointEvent = ExchangeEvent | MilestoneEvent;
+
+// ステージの表示名（名前がまだなければ「ステージ4」）
+export const stageLabel = (stage: Pick<Stage, "no" | "name">) => stage.name || `ステージ${stage.no}`;
+
+// 一覧やトップのボタンに渡すとき用に、報酬の一覧を外したコピーを作る（ブラウザに送る量を減らす）
+export function withoutRewards(event: EventData): EventData {
+  if (event.type === "exchange") return { ...event, rewards: [] };
+  if (event.type === "milestone") return { ...event, milestones: [] };
+  return { ...event, stages: [] };
+}
 
 export const events: EventData[] = [
   {

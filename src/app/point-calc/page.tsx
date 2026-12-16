@@ -4,6 +4,7 @@ import { EventListCard } from "@/components/TopEventButtons";
 import { formatPeriodParts } from "@/lib/dateFormat";
 import { deadlineText } from "@/lib/eventStatus";
 import { getEvents } from "@/lib/eventSource";
+import { withoutRewards } from "@/lib/events";
 import { pageMeta, site, tool } from "@/lib/site";
 
 export const metadata = pageMeta(`${tool.title}｜イベント一覧｜${site.name}`, tool.description, "/point-calc");
@@ -28,7 +29,7 @@ export default async function PointCalcListPage() {
           {events.map((event) => (
             <li key={event.slug}>
               {/* カードの中で要るのは名前と日時だけなので、報酬の一覧は外して渡す（ブラウザに送る量を減らす） */}
-              <EventListCard event={event.type === "exchange" ? { ...event, rewards: [] } : { ...event, milestones: [] }}>
+              <EventListCard event={withoutRewards(event)}>
                 <span className="inline-block rounded-sm bg-notebook-green px-2 py-1 text-xs font-bold text-white">{event.category}</span>
                 <span className="mt-2 block text-xl font-extrabold tracking-widest">{event.name}</span>
                 <span className="mt-1 block text-notebook-muted">{formatPeriodParts(event.start, event.end).map((part) => <span key={part} className="inline-block">{part}</span>)}</span>

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PointCalc } from "@/components/PointCalc";
+import { StageQuotaCalc } from "@/components/StageQuotaCalc";
 import { getEventBySlug, getEvents } from "@/lib/eventSource";
 import { OG_IMAGE_SIZE } from "@/lib/ogImage";
 import { sharedQuery } from "@/lib/sharedResult";
@@ -70,7 +71,8 @@ async function PointCalcForSlug({
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <PointCalc event={event} />
+      {/* ステージ型はステージごとに入力する別の画面、それ以外は今までの画面 */}
+      {event.type === "stage" ? <StageQuotaCalc event={event} /> : <PointCalc event={event} />}
     </>
   );
 }

@@ -176,3 +176,59 @@ export async function createToolOgImage(options: Omit<ToolOgImage, "kind">) {
     { ...OG_IMAGE_SIZE, fonts: [{ name: "Rounded", data: font, weight: 800, style: "normal" }] },
   );
 }
+
+/** ステージ型の結果入り共有カード。交換札の残りと、ステージごとの1日の目安を出す */
+export async function createStageResultOgImage(r: {
+  eventName: string;
+  unit: string;
+  ticketName: string;
+  ticketsNeeded: number;
+  ticketsOwned: number;
+  ticketsRequired: number;
+  stages: { no: number; name: string; label: string }[];
+}) {
+  const footer = `${site.name}・イベントノルマ計算ツール`;
+  const headline = r.ticketsNeeded === 0 ? `${r.ticketName}はそろいました！` : `${r.ticketName}あと${r.ticketsNeeded}枚`;
+  const owned = `所持${r.ticketsOwned}/${r.ticketsRequired}枚`;
+  const text = `ぱずぎりイベント【${r.eventName}】${headline}${owned}${r.stages.map((s) => `${s.no}${s.name}${s.label}`).join("")}${footer}${r.unit}0123456789,./`;
+  const { logo, font } = await loadLogoAndFont(text);
+
+  return new ImageResponse(
+    (
+      <Frame footer={footer}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <LogoBadge logo={logo} size={72} img={48} />
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ fontSize: 24, color: "#4a8520" }}>ぱずぎりイベント</div>
+            <div style={{ fontSize: 40, lineHeight: 1.2 }}>{`【${r.eventName}】`}</div>
+          </div>
+        </div>
+        <div style={{ marginTop: 8, display: "flex", alignItems: "baseline", color: "#b65344" }}>
+          <div style={{ fontSize: 64, lineHeight: 1.1 }}>{headline}</div>
+        </div>
+        <div style={{ fontSize: 26, color: "#8a7350", display: "flex" }}>{owned}</div>
+        <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", width: 980, justifyContent: "center", gap: 8 }}>
+          {r.stages.map((s) => (
+            <div
+              key={s.no}
+              style={{
+                display: "flex",
+                width: 310,
+                alignItems: "center",
+                justifyContent: "space-between",
+                background: "#fff",
+                border: "2px solid #e4d3b0",
+                borderRadius: 12,
+                padding: "6px 12px",
+              }}
+            >
+              <div style={{ display: "flex", fontSize: 22 }}>{`${s.no} ${s.name}`}</div>
+              <div style={{ display: "flex", fontSize: 24, color: "#b65344" }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </Frame>
+    ),
+    { ...OG_IMAGE_SIZE, fonts: [{ name: "Rounded", data: font, weight: 800, style: "normal" }] },
+  );
+}
