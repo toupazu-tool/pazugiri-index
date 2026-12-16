@@ -8,7 +8,8 @@ import { calcSharedResult } from "@/lib/sharedResult";
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
-  if (!event) return new Response("Not Found", { status: 404 });
+  // ステージ型は、結果入りのカード画像をまだ作らない
+  if (!event || event.type === "stage") return new Response("Not Found", { status: 404 });
   const query = new URL(request.url).searchParams;
   const image = await createResultOgImage(calcSharedResult(event, query));
   // 同じ URL なら結果も同じなので、1日はブラウザや Vercel に覚えておいてもらう

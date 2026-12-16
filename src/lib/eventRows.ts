@@ -6,12 +6,26 @@ export type EventRow = {
   id: string;
   slug: string;
   name: string;
-  event_type: "exchange" | "milestone";
+  event_type: "exchange" | "milestone" | "stage";
   category: string;
   point_unit: string;
   start_at: string;
   end_at: string;
   reward_end_at: string | null;
+  // ここから下はステージ型だけで使う（交換札）
+  ticket_item_name?: string | null; // 交換札の素材名
+  ticket_icon_url?: string | null; // 交換札の画像
+  ticket_required?: number | null; // 交換に必要な枚数
+  ticket_goal_name?: string | null; // 交換でもらえるもの
+};
+
+// ステージ型のステージ（event_stages の行）
+export type StageRow = {
+  id: string;
+  event_id: string;
+  stage_no: number;
+  name: string;
+  open_at: string;
 };
 
 export type RewardRow = {
@@ -22,6 +36,8 @@ export type RewardRow = {
   required_points: number | null;
   max_count: number | null;
   icon_url: string | null;
+  stage_id?: string | null; // ステージ型：どのステージの報酬か
+  is_ticket?: boolean; // ステージ型：交換札の報酬か（素材がイベントの交換札と同じ）
 };
 
 // 画像がまだない素材に出す仮のアイコン
@@ -34,7 +50,7 @@ export function rewardName(itemName: string, quantity: number): string {
   return quantity > 1 ? `${itemName}×${quantity}` : itemName;
 }
 
-export function rowsToEvents(eventRows: EventRow[], rewardRows: RewardRow[]): EventData[] {
+export function rowsToEvents(eventRows: EventRow[], rewardRows: RewardRow[], stageRows: StageRow[] = []): EventData[] {
   return eventRows.map((e): EventData => {
     const rows = rewardRows.filter((r) => r.event_id === e.id);
     const base = {
@@ -57,6 +73,38 @@ export function rowsToEvents(eventRows: EventRow[], rewardRows: RewardRow[]): Ev
           image: r.icon_url ?? FALLBACK_ICON,
           amount: r.quantity,
         })),
+      };
+    }
+    if (e.event_type === "stage") {
+      return {
+        ...base,
+        type: "stage",
+        ...(e.reward_end_at ? { rewardEnd: e.reward_end_at } : {}),
+        ticket: {
+          name: e.ticket_item_name ?? "交換札",
+          required: e.ticket_required ?? 0,
+          ...(e.ticket_goal_name ? { goal: e.ticket_goal_name } : {}),
+          image: e.ticket_icon_url ?? FALLBACK_ICON,
+        },
+        // ステージ番号の順に並べ、ステージごとの報酬は到達ポイントの少ない順
+        stages: stageRows
+          .filter((s) => s.event_id === e.id)
+          .sort((a, b) => a.stage_no - b.stage_no)
+          .map((s) => ({
+            no: s.stage_no,
+            name: s.name,
+            openAt: s.open_at,
+            rewards: rows
+              .filter((r) => r.stage_id === s.id)
+              .map((r) => ({
+                name: rewardName(r.item_name, r.quantity),
+                requiredPoints: r.required_points ?? 0,
+                image: r.icon_url ?? FALLBACK_ICON,
+                amount: r.quantity,
+                tickets: r.is_ticket ? r.quantity : 0, // 交換札×2 なら 2 枚
+              }))
+              .sort((a, b) => a.requiredPoints - b.requiredPoints),
+          })),
       };
     }
     return {

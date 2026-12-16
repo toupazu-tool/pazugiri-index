@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TopEventButtons } from "@/components/TopEventButtons";
 import { getEvents } from "@/lib/eventSource";
+import { withoutRewards } from "@/lib/events";
 import { site } from "@/lib/site";
 
 const cardClass = "rounded-2xl border border-notebook-line bg-notebook-paper px-4 py-6 shadow-[0_4px_8px_rgba(90,70,48,0.3)] sm:p-6";
@@ -10,9 +11,7 @@ const cardClass = "rounded-2xl border border-notebook-line bg-notebook-paper px-
 // サイトのトップページ（ぱずぎり目録の入口）。ツールが増えたらここにカードを足す
 export default async function Home() {
   // ボタンに要るのは名前と日時だけなので、報酬の一覧は外して渡す（ブラウザに送る量を減らす）
-  const topEvents = (await getEvents()).map((event) =>
-    event.type === "exchange" ? { ...event, rewards: [] } : { ...event, milestones: [] },
-  );
+  const topEvents = (await getEvents()).map(withoutRewards);
   return (
     <>
       <SiteHeader />

@@ -1,7 +1,7 @@
 // 共有URL（?current=…&counts=…&days=…）から、その人のノルマの結果を計算し直す
 // 共有カード画像（結果入りの OGP 画像）で使う。計算は画面と同じ関数を使うので、結果も画面と同じになる
 import { calcExchangeTarget, parseExchangeCounts } from "./exchangeRewards";
-import { unitOf, type EventData } from "./events";
+import { unitOf, type EventData, type PointEvent } from "./events";
 import { calcMilestoneTarget, parseMilestoneTarget } from "./milestoneRewards";
 import { calcDailyQuota, calcRemainingDays, type EventDay } from "./quota";
 
@@ -21,6 +21,7 @@ export const selectionParamOf = (event: EventData) => (event.type === "exchange"
 
 // 共有URLの結果に関係する部分だけを、決まった順に取り出す（カード画像の URL に使う）
 export function sharedQuery(event: EventData, query: URLSearchParams): URLSearchParams | null {
+  if (event.type === "stage") return null; // ステージ型は、結果入りの共有カードをまだ作らない
   const keys = ["current", selectionParamOf(event), "days"];
   if (!query.has("current") && !query.has(selectionParamOf(event))) return null; // 結果が入っていない普通のURL
   const out = new URLSearchParams();
@@ -42,7 +43,7 @@ export type SharedResult = {
   goal?: string; // 到達型の目標の報酬
 };
 
-export function calcSharedResult(event: EventData, query: URLSearchParams): SharedResult {
+export function calcSharedResult(event: PointEvent, query: URLSearchParams): SharedResult {
   const n = Number(query.get("current"));
   const current = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
   const raw = query.get(selectionParamOf(event));

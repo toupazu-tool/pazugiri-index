@@ -1,11 +1,11 @@
 // 管理画面で使う DB の読み書き（PHP でいう、管理画面用の SELECT／INSERT／UPDATE をまとめたファイル）
 // 管理画面は毎回 DB を直接読む（キャッシュしない）。公開ページの作り直しは actions.ts で行う
-import { neon } from "@neondatabase/serverless";
+import { neonSql } from "./neonClient";
 
 export function sql() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL が設定されていません");
-  return neon(url);
+  return neonSql(url);
 }
 
 // 日時は「2026-11-18T18:00」（日本時間、画面の入力欄の形）でやりとりする
@@ -16,7 +16,7 @@ export type AdminEvent = {
   id: string;
   slug: string;
   name: string;
-  event_type: "exchange" | "milestone";
+  event_type: "exchange" | "milestone" | "stage";
   category: string;
   point_unit: string;
   start_at: string;
@@ -27,6 +27,19 @@ export type AdminEvent = {
   top_display: "auto" | "show" | "hide";
   listed: boolean;
   reward_count: number;
+  // ここから下はステージ型だけで使う
+  ticket_item_id: string | null; // 交換札にする素材
+  ticket_required: number | null; // 交換に必要な交換札の枚数
+  ticket_goal_name: string | null; // 交換でもらえるもの（五虎退(ほうき係) など）
+  stage_count: number; // ステージの数
+};
+
+// ステージ型のステージ（1つ分）
+export type AdminStage = {
+  id: string;
+  stage_no: number;
+  name: string;
+  open_at: string; // 「2026-12-17T00:00」の形（日本時間）
 };
 
 export type AdminReward = {
@@ -40,6 +53,7 @@ export type AdminReward = {
   icon_url: string | null;
   item_icon_url: string | null;
   sort_order: number;
+  stage_id: string | null; // ステージ型：どのステージの報酬か
 };
 
 export type AdminItem = { id: string; name: string; kind: string; icon_url: string | null; is_active: boolean };
@@ -48,7 +62,9 @@ const EVENT_COLUMNS = `e.id, e.slug, e.name, e.event_type, e.category, e.point_u
   ${JST("e.start_at")} as start_at, ${JST("e.end_at")} as end_at,
   case when e.reward_end_at is null then null else ${JST("e.reward_end_at")} end as reward_end_at,
   e.status, e.source_url, e.top_display, e.listed,
-  (select count(*)::int from event_rewards r where r.event_id = e.id) as reward_count`;
+  (select count(*)::int from event_rewards r where r.event_id = e.id) as reward_count,
+  e.ticket_item_id, e.ticket_required, e.ticket_goal_name,
+  (select count(*)::int from event_stages s where s.event_id = e.id) as stage_count`;
 
 export async function listEvents(): Promise<AdminEvent[]> {
   return (await sql().query(`select ${EVENT_COLUMNS} from events e order by e.start_at desc`)) as AdminEvent[];
@@ -62,12 +78,19 @@ export async function getEvent(id: string): Promise<AdminEvent | null> {
 export async function listRewards(eventId: string): Promise<AdminReward[]> {
   return (await sql().query(
     `select r.id, r.item_id, i.name as item_name, r.quantity, r.cost_points, r.required_points, r.max_count,
-            r.icon_url, i.icon_url as item_icon_url, r.sort_order
+            r.icon_url, i.icon_url as item_icon_url, r.sort_order, r.stage_id
        from event_rewards r join items i on i.id = r.item_id
       where r.event_id = $1
       order by r.sort_order, coalesce(r.required_points, r.cost_points)`,
     [eventId],
   )) as AdminReward[];
+}
+
+export async function listStages(eventId: string): Promise<AdminStage[]> {
+  return (await sql().query(
+    `select id, stage_no, name, ${JST("open_at")} as open_at from event_stages where event_id = $1 order by stage_no`,
+    [eventId],
+  )) as AdminStage[];
 }
 
 export async function listItems(): Promise<AdminItem[]> {

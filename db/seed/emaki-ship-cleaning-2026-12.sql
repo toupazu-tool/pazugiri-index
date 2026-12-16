@@ -1,0 +1,100 @@
+-- 絵巻船の大掃除（2026年12月）の初期データ（ステージ型。下書きで入れる。公開は管理画面から）
+-- 期間：2026/12/16（水）メンテ後〜12/30（水）12:59、報酬の受け取りと交換所は 2027/1/6（水）12:59 まで
+--   ※開始時刻は「メンテ後」としか出ていないので、仮に 15:00 にしてある。わかったら管理画面で直す
+-- ステージは 9 つ。1〜3 は初日から、4 は 12/17 0:00、以降 1 日 1 つずつ、9 は 12/22 0:00 に解放
+-- 交換札 9 枚で、交換所の五虎退(ほうき係)と交換できる
+-- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜3 だけ。4〜9 はわかったら管理画面で足す）
+--   ※素材の名前（木材、本、花、巻物…）は短く書いた仮の名前。正式な名前とアイコンは管理画面の「素材」で直せる
+-- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は入れない
+-- 0002_stage_events.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
+begin;
+insert into items (name, kind, icon_url) values
+  ('小判', 'koban', '/rewards/icons/koban.svg'),
+  ('交換札', 'other', null),
+  ('五虎退カード', 'other', null),
+  ('木材', 'material', null),
+  ('本', 'material', null),
+  ('花', 'material', null),
+  ('ろうそく', 'material', null),
+  ('葉', 'material', null),
+  ('巻物', 'material', null),
+  ('銀', 'material', null),
+  ('薬', 'material', null),
+  ('杯', 'material', null),
+  ('石', 'material', null),
+  ('きのこ', 'material', null)
+on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.icon_url);
+
+insert into events (slug, name, event_type, category, start_at, end_at, reward_end_at, point_unit, status, source_url,
+                    ticket_item_id, ticket_required, ticket_goal_name)
+values ('emaki-ship-cleaning-2026-12', '絵巻船の大掃除', 'stage', '大掃除',
+        '2026-12-16T15:00:00+09:00', '2026-12-30T13:00:00+09:00', '2027-01-06T13:00:00+09:00', 'pt', 'draft',
+        'https://prtimes.jp/main/html/rd/p/000006657.000032953.html',
+        (select id from items where name = '交換札'), 9, '五虎退(ほうき係)')
+on conflict (slug) do update set name = excluded.name, event_type = excluded.event_type, category = excluded.category,
+  start_at = excluded.start_at, end_at = excluded.end_at, reward_end_at = excluded.reward_end_at, point_unit = excluded.point_unit,
+  source_url = excluded.source_url, ticket_item_id = excluded.ticket_item_id, ticket_required = excluded.ticket_required,
+  ticket_goal_name = excluded.ticket_goal_name;
+-- ※ status は上書きしない（公開したあとに流し直しても、下書きに戻らないように）
+
+-- ステージ（名前がまだわからない 4〜9 は空）
+insert into event_stages (event_id, stage_no, name, open_at)
+select e.id, v.stage_no, v.name, v.open_at::timestamptz
+from (values
+  (1, '煤を払おう', '2026-12-16T15:00:00+09:00'),
+  (2, 'サビを磨こう', '2026-12-16T15:00:00+09:00'),
+  (3, '大物もやろう', '2026-12-16T15:00:00+09:00'),
+  (4, '', '2026-12-17T00:00:00+09:00'),
+  (5, '', '2026-12-18T00:00:00+09:00'),
+  (6, '', '2026-12-19T00:00:00+09:00'),
+  (7, '', '2026-12-20T00:00:00+09:00'),
+  (8, '', '2026-12-21T00:00:00+09:00'),
+  (9, '', '2026-12-22T00:00:00+09:00')
+) as v(stage_no, name, open_at)
+cross join (select id from events where slug = 'emaki-ship-cleaning-2026-12') e
+on conflict (event_id, stage_no) do update set name = coalesce(nullif(excluded.name, ''), event_stages.name), open_at = excluded.open_at;
+
+-- ステージ 1〜3 の到達報酬（入れ直す）
+delete from event_rewards
+ where event_id = (select id from events where slug = 'emaki-ship-cleaning-2026-12')
+   and stage_id in (select s.id from event_stages s join events e on e.id = s.event_id
+                     where e.slug = 'emaki-ship-cleaning-2026-12' and s.stage_no in (1, 2, 3));
+insert into event_rewards (event_id, stage_id, item_id, quantity, required_points, sort_order)
+select e.id, s.id, i.id, v.quantity, v.points, v.sort_order
+from (values
+  (1, '木材', 5, 80, 10),
+  (1, '本', 1, 160, 20),
+  (1, '花', 5, 260, 30),
+  (1, '小判', 200, 370, 40),
+  (1, 'ろうそく', 1, 480, 50),
+  (1, '葉', 3, 610, 60),
+  (1, '小判', 500, 750, 70),
+  (1, '五虎退カード', 1, 900, 80),
+  (1, '交換札', 1, 1050, 90),
+  (1, '巻物', 50, 1220, 100),
+  (1, '本', 1, 1400, 110),
+  (2, '銀', 2, 90, 10),
+  (2, '小判', 200, 200, 20),
+  (2, '本', 1, 320, 30),
+  (2, '薬', 2, 450, 40),
+  (2, '交換札', 1, 600, 50),
+  (2, '薬', 2, 760, 60),
+  (2, '杯', 2, 930, 70),
+  (2, '巻物', 50, 1120, 80),
+  (2, '銀', 2, 1320, 90),
+  (2, '本', 1, 1540, 100),
+  (3, '本', 1, 100, 10),
+  (3, '石', 3, 220, 20),
+  (3, '小判', 700, 350, 30),
+  (3, '石', 3, 490, 40),
+  (3, '五虎退カード', 1, 650, 50),
+  (3, 'きのこ', 3, 830, 60),
+  (3, '交換札', 1, 1020, 70),
+  (3, '巻物', 50, 1220, 80),
+  (3, '巻物', 50, 1440, 90),
+  (3, '本', 1, 1680, 100)
+) as v(stage_no, item_name, quantity, points, sort_order)
+join events e on e.slug = 'emaki-ship-cleaning-2026-12'
+join event_stages s on s.event_id = e.id and s.stage_no = v.stage_no
+join items i on i.name = v.item_name;
+commit;
