@@ -48,7 +48,7 @@ insert into items (name, kind, icon_url) values
   ('銀', 'material', '/rewards/icons/silver.svg'),
   ('油', 'material', '/rewards/icons/oil.svg'),
   ('ネジ', 'material', '/rewards/icons/screw.svg'),
-  ('石', 'material', '/rewards/icons/stone.svg'),
+  ('鉄', 'material', '/rewards/icons/iron.svg'),
   ('きのこ', 'material', '/rewards/icons/mushroom.svg')
 on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.icon_url);
 
@@ -66,7 +66,7 @@ from (values
   ('銀', '/rewards/icons/silver.svg'),
   ('油', '/rewards/icons/oil.svg'),
   ('ネジ', '/rewards/icons/screw.svg'),
-  ('石', '/rewards/icons/stone.svg'),
+  ('鉄', '/rewards/icons/iron.svg'),
   ('きのこ', '/rewards/icons/mushroom.svg'),
   ('小判', '/rewards/icons/koban.svg')
 ) as v(name, icon_url)
@@ -131,9 +131,9 @@ from (values
   (2, '銀', 2, 1320, 90),
   (2, '大掃除1日目の思い出', 1, 1540, 100),
   (3, '大掃除1日目の思い出', 1, 100, 10),
-  (3, '石', 3, 220, 20),
+  (3, '鉄', 3, 220, 20),
   (3, '小判', 700, 350, 30),
-  (3, '石', 3, 490, 40),
+  (3, '鉄', 3, 490, 40),
   (3, '【絵馬】師走の大掃除', 1, 650, 50),
   (3, 'きのこ', 3, 830, 60),
   (3, '交換札', 1, 1020, 70),

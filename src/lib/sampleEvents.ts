@@ -67,9 +67,9 @@ export const sampleEvents: EventData[] = [
         no: 3, name: "大物もやろう", openAt: "2026-12-16T18:00:00+09:00",
         rewards: [
           { name: "大掃除1日目の思い出", requiredPoints: 100, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
-          { name: "石×3", requiredPoints: 220, image: "/rewards/icons/stone.svg", amount: 3, tickets: 0 },
+          { name: "鉄×3", requiredPoints: 220, image: "/rewards/icons/iron.svg", amount: 3, tickets: 0 },
           { name: "小判×700", requiredPoints: 350, image: "/rewards/icons/koban.svg", amount: 700, tickets: 0 },
-          { name: "石×3", requiredPoints: 490, image: "/rewards/icons/stone.svg", amount: 3, tickets: 0 },
+          { name: "鉄×3", requiredPoints: 490, image: "/rewards/icons/iron.svg", amount: 3, tickets: 0 },
           { name: "【絵馬】師走の大掃除", requiredPoints: 650, image: "/rewards/icons/ema-issun.svg", amount: 1, tickets: 0 },
           { name: "きのこ×3", requiredPoints: 830, image: "/rewards/icons/mushroom.svg", amount: 3, tickets: 0 },
           { name: "交換札", requiredPoints: 1020, image: "/rewards/icons/koukanfuda.svg", amount: 1, tickets: 1 },
