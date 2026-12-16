@@ -7,7 +7,8 @@ import { calcDailyQuota, calcRemainingDays, calcSchedule } from "@/lib/quota";
 import { listEventDates } from "@/lib/sharedResult";
 import { rewardTemplates } from "@/components/rewards";
 import { renderScheduleTablePngBlob, saveScheduleImage, scheduleImageFilename } from "@/lib/scheduleTableImage";
-import { unitOf, type EventData } from "@/lib/events";
+import { unitOf, type PointEvent } from "@/lib/events";
+import { categoryColors } from "@/lib/categoryColors";
 import { formatEnd, formatPeriodParts } from "@/lib/dateFormat";
 import { site } from "@/lib/site";
 import { sendGAEvent } from "@next/third-parties/google";
@@ -15,11 +16,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 
-//カテゴリごとのラベルの色（PHPの連想配列と同じ。増やすときはここに1行足す）
-const categoryColors: Record<string, { label: string; frame: string }> = {
-  シナリオイベント: { label: "bg-notebook-green text-white", frame: "border-notebook-green" },
-  大討伐: { label: "bg-notebook-red text-white", frame: "border-notebook-red" },
-};
+//カテゴリごとのラベルの色は src/lib/categoryColors.ts（ステージ型の画面と共通）
 
 // 日本時間の日付を「2026-11-13」の形で出す（PHPの date('Y-m-d') に近い）
 const toTokyoDate = (date: Date) =>
@@ -27,7 +24,8 @@ const toTokyoDate = (date: Date) =>
 
 
 // 計算ツール本体。どのイベントかは event で受け取る（PHPで関数に引数を渡すのと同じ）
-export function PointCalc({ event }: { event: EventData }) {
+// ステージ型（ステージごとにポイントが分かれる）は StageQuotaCalc を使う
+export function PointCalc({ event }: { event: PointEvent }) {
 //報酬の画面テンプレート（イベントの形で切り替える。src/components/rewards/index.ts）
 const template = rewardTemplates[event.type];
 //ポイントの単位（大討伐は「体」など）
