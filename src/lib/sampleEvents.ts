@@ -51,7 +51,7 @@ export const sampleEvents: EventData[] = [
       {
         no: 2, name: "サビを磨こう", openAt: "2026-12-16T18:00:00+09:00",
         rewards: [
-          { name: "銀×2", requiredPoints: 90, image: "/rewards/icons/silver.svg", amount: 2, tickets: 0 },
+          { name: "鉄×2", requiredPoints: 90, image: "/rewards/icons/iron.svg", amount: 2, tickets: 0 },
           { name: "小判×200", requiredPoints: 200, image: "/rewards/icons/koban.svg", amount: 200, tickets: 0 },
           { name: "大掃除1日目の思い出", requiredPoints: 320, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
           { name: "油×2", requiredPoints: 450, image: "/rewards/icons/oil.svg", amount: 2, tickets: 0 },
@@ -59,7 +59,7 @@ export const sampleEvents: EventData[] = [
           { name: "油×2", requiredPoints: 760, image: "/rewards/icons/oil.svg", amount: 2, tickets: 0 },
           { name: "ネジ×2", requiredPoints: 930, image: "/rewards/icons/screw.svg", amount: 2, tickets: 0 },
           { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1120, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
-          { name: "銀×2", requiredPoints: 1320, image: "/rewards/icons/silver.svg", amount: 2, tickets: 0 },
+          { name: "鉄×2", requiredPoints: 1320, image: "/rewards/icons/iron.svg", amount: 2, tickets: 0 },
           { name: "大掃除1日目の思い出", requiredPoints: 1540, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
         ],
       },
