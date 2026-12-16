@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/adminAuth";
 import { listEvents } from "@/lib/adminData";
-import { Notice, buttonClass } from "./ui";
+import { Notice, TYPE_LABELS, buttonClass } from "./ui";
 
 async function EventList({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
   const admin = await requireAdmin();
@@ -42,9 +42,9 @@ async function EventList({ searchParams }: Pick<PageProps<"/admin">, "searchPara
                   <Link href={`/admin/events/${e.id}`} className="font-bold text-notebook-green underline-offset-4 hover:underline">{e.name}</Link>
                   <span className="block text-xs text-notebook-muted">{e.slug}</span>
                 </td>
-                <td className="px-3 py-2 text-xs">{e.event_type === "exchange" ? "交換所型" : "到達型"}（{e.point_unit}）</td>
+                <td className="px-3 py-2 text-xs">{TYPE_LABELS[e.event_type] ?? e.event_type}（{e.point_unit}）</td>
                 <td className="px-3 py-2 text-xs">{e.start_at.replace("T", " ")} 〜 {e.end_at.replace("T", " ")}</td>
-                <td className="px-3 py-2 text-right">{e.reward_count}</td>
+                <td className="px-3 py-2 text-right">{e.reward_count}{e.event_type === "stage" && <span className="block text-xs text-notebook-muted">ステージ{e.stage_count}</span>}</td>
               </tr>
             ))}
           </tbody>

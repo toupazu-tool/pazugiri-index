@@ -21,3 +21,6 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const KIND_LABELS: Record<string, string> = { material: "素材", sword: "刀剣男士", koban: "小判", other: "その他" };
+
+// イベントの形の名前（一覧などに出す）
+export const TYPE_LABELS: Record<string, string> = { exchange: "交換所型", milestone: "到達型", stage: "ステージ型" };
