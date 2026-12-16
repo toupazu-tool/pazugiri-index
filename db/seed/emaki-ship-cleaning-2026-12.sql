@@ -21,6 +21,20 @@ update items set name = '五虎退(ほうき係)の強化片'
  where name = '巻物'
    and not exists (select 1 from items where name = '五虎退(ほうき係)の強化片');
 
+
+update items set name = '水'
+ where name = 'ろうそく'
+   and not exists (select 1 from items where name = '水');
+update items set name = '大豆'
+ where name = '葉'
+   and not exists (select 1 from items where name = '大豆');
+update items set name = '油'
+ where name = '薬'
+   and not exists (select 1 from items where name = '油');
+update items set name = 'ネジ'
+ where name = '杯'
+   and not exists (select 1 from items where name = 'ネジ');
+
 insert into items (name, kind, icon_url) values
   ('小判', 'koban', '/rewards/icons/koban.svg'),
   ('交換札', 'other', '/rewards/icons/koukanfuda.svg'),
@@ -28,12 +42,12 @@ insert into items (name, kind, icon_url) values
   ('木材', 'material', '/rewards/icons/wood.svg'),
   ('大掃除1日目の思い出', 'other', '/rewards/icons/memory-cleaning-day1.svg'),
   ('花', 'material', '/rewards/icons/flower.svg'),
-  ('ろうそく', 'material', '/rewards/icons/bamboo-candle.svg'),
-  ('葉', 'material', '/rewards/icons/leaves.svg'),
+  ('水', 'material', '/rewards/icons/water.svg'),
+  ('大豆', 'material', '/rewards/icons/soybeans.svg'),
   ('五虎退(ほうき係)の強化片', 'material', '/rewards/icons/shard.svg'),
   ('銀', 'material', '/rewards/icons/silver.svg'),
-  ('薬', 'material', '/rewards/icons/medicine.svg'),
-  ('杯', 'material', '/rewards/icons/cup.svg'),
+  ('油', 'material', '/rewards/icons/oil.svg'),
+  ('ネジ', 'material', '/rewards/icons/screw.svg'),
   ('石', 'material', '/rewards/icons/stone.svg'),
   ('きのこ', 'material', '/rewards/icons/mushroom.svg')
 on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.icon_url);
@@ -46,12 +60,12 @@ from (values
   ('木材', '/rewards/icons/wood.svg'),
   ('大掃除1日目の思い出', '/rewards/icons/memory-cleaning-day1.svg'),
   ('花', '/rewards/icons/flower.svg'),
-  ('ろうそく', '/rewards/icons/bamboo-candle.svg'),
-  ('葉', '/rewards/icons/leaves.svg'),
+  ('水', '/rewards/icons/water.svg'),
+  ('大豆', '/rewards/icons/soybeans.svg'),
   ('五虎退(ほうき係)の強化片', '/rewards/icons/shard.svg'),
   ('銀', '/rewards/icons/silver.svg'),
-  ('薬', '/rewards/icons/medicine.svg'),
-  ('杯', '/rewards/icons/cup.svg'),
+  ('油', '/rewards/icons/oil.svg'),
+  ('ネジ', '/rewards/icons/screw.svg'),
   ('石', '/rewards/icons/stone.svg'),
   ('きのこ', '/rewards/icons/mushroom.svg'),
   ('小判', '/rewards/icons/koban.svg')
@@ -99,8 +113,8 @@ from (values
   (1, '大掃除1日目の思い出', 1, 160, 20),
   (1, '花', 5, 260, 30),
   (1, '小判', 200, 370, 40),
-  (1, 'ろうそく', 1, 480, 50),
-  (1, '葉', 3, 610, 60),
+  (1, '水', 1, 480, 50),
+  (1, '大豆', 3, 610, 60),
   (1, '小判', 500, 750, 70),
   (1, '【絵馬】師走の大掃除', 1, 900, 80),
   (1, '交換札', 1, 1050, 90),
@@ -109,10 +123,10 @@ from (values
   (2, '銀', 2, 90, 10),
   (2, '小判', 200, 200, 20),
   (2, '大掃除1日目の思い出', 1, 320, 30),
-  (2, '薬', 2, 450, 40),
+  (2, '油', 2, 450, 40),
   (2, '交換札', 1, 600, 50),
-  (2, '薬', 2, 760, 60),
-  (2, '杯', 2, 930, 70),
+  (2, '油', 2, 760, 60),
+  (2, 'ネジ', 2, 930, 70),
   (2, '五虎退(ほうき係)の強化片', 50, 1120, 80),
   (2, '銀', 2, 1320, 90),
   (2, '大掃除1日目の思い出', 1, 1540, 100),
