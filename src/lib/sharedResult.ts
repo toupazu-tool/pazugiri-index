@@ -21,7 +21,16 @@ export const selectionParamOf = (event: EventData) => (event.type === "exchange"
 
 // 共有URLの結果に関係する部分だけを、決まった順に取り出す（カード画像の URL に使う）
 export function sharedQuery(event: EventData, query: URLSearchParams): URLSearchParams | null {
-  if (event.type === "stage") return null; // ステージ型は、結果入りの共有カードをまだ作らない
+  if (event.type === "stage") {
+    // ステージ型は、所持交換札（tickets）とステージごとのポイント（stages）が入っているときだけ結果入り
+    if (!query.has("tickets") && !query.has("stages")) return null;
+    const out = new URLSearchParams();
+    for (const key of ["tickets", "stages", "days"]) {
+      const value = query.get(key);
+      if (value !== null) out.set(key, value);
+    }
+    return out;
+  }
   const keys = ["current", selectionParamOf(event), "days"];
   if (!query.has("current") && !query.has(selectionParamOf(event))) return null; // 結果が入っていない普通のURL
   const out = new URLSearchParams();

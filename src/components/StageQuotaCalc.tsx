@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { categoryColors } from "@/lib/categoryColors";
 import { formatEnd, formatPeriodParts, formatStart } from "@/lib/dateFormat";
 import { stageLabel, unitOf, type StageEvent, type StageReward } from "@/lib/events";
+import { saveScheduleImage } from "@/lib/scheduleTableImage";
 import { listEventDates } from "@/lib/sharedResult";
 import { site } from "@/lib/site";
 import { calcStageQuotas, type StageQuota } from "@/lib/stageQuota";
@@ -109,6 +110,9 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
   const [tickets, setTickets] = useState(0); // 持っている交換札
   const [activeTab, setActiveTab] = useState(0); // 開いているステージのタブ（0 から数える）
   const [loaded, setLoaded] = useState(false); // 保存データを読み終わったか
+  const [shareBusy, setShareBusy] = useState(false); // 画像つき共有の準備中
+  const [shareHint, setShareHint] = useState(""); // 画像つき共有のお知らせ
+  const [includeResult, setIncludeResult] = useState(true); // 共有リンクに自分の結果を入れるか
   const now = useNow();
   const today = now ? toTokyoDate(now) : "";
 
@@ -123,15 +127,23 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
     } catch {
       saved = {};
     }
-    if (saved.tickets) setTickets(toCount(saved.tickets));
-    if (saved.stages) {
-      const list = saved.stages.split(",");
+    // 共有URLに値があればURLを優先。なければ前回ブラウザに保存した内容を使う
+    const params = new URLSearchParams(window.location.search);
+    const hasUrl = params.has("tickets") || params.has("stages") || params.has("days");
+    const pick = (name: string) => (hasUrl ? params.get(name) : saved[name] ?? null);
+
+    const ticketsParam = pick("tickets");
+    if (ticketsParam) setTickets(toCount(ticketsParam));
+    const stagesParam = pick("stages");
+    if (stagesParam) {
+      const list = stagesParam.split(",");
       setPoints((prev) => prev.map((_, i) => toCount(list[i])));
     }
     const tab = toCount(saved.tab);
     if (tab < event.stages.length) setActiveTab(tab);
+    const daysParam = pick("days");
     // プレイする日：保存がなければ、今日から後の日だけを選んだ状態にする（ほかのツールと同じ）
-    setDays((prev) => prev.map((day, i) => ({ ...day, playable: saved.days ? saved.days[i] === "1" : day.date >= todayStr })));
+    setDays((prev) => prev.map((day, i) => ({ ...day, playable: daysParam ? daysParam[i] === "1" : day.date >= todayStr })));
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [STORAGE_KEY, event.stages.length]);
@@ -192,13 +204,52 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
   const todoLines = result.stages
     .filter((s) => s.status === "todo")
     .map((s) => `・${stageLabel(s.stage)}：1日${s.dailyQuota.toLocaleString()}${unit}`);
-  const shareText = [
+  const shareBody = [
     `ぱずぎりイベント【${event.name}】`,
     result.ticketsNeeded === 0 ? `${ticket.name}は${ticket.required}枚そろいました！` : `${ticket.name}：あと${result.ticketsNeeded}枚`,
     ...todoLines,
-    "▼ノルマ計算ツール",
-    `${site.url}/point-calc/${event.slug}`,
   ].join("\n");
+  // 共有リンク。結果を入れると、開いたときに同じ入力になり、カード画像も結果入りになる
+  const params = new URLSearchParams({
+    tickets: String(tickets),
+    stages: points.join(","),
+    days: days.map((day) => (day.playable ? "1" : "0")).join(""),
+  });
+  const pageUrl = `${site.url}/point-calc/${event.slug}`;
+  const shareUrl = includeResult ? `${pageUrl}?${params}` : pageUrl;
+  const shareText = `${shareBody}\n${includeResult ? "▼表で確認する" : "▼ノルマ計算ツール"}\n${shareUrl}`;
+
+  // 「画像つきで共有」：結果のカード画像と共有テキストを一緒に渡す（ほかのイベントと同じ）
+  const resultCardFilename = `${event.slug}-result.png`;
+  const imageShareText = includeResult ? shareText : `ぱずぎりイベント【${event.name}】\n${shareUrl}`;
+  const handleShareImage = async () => {
+    if (shareBusy) return;
+    setShareBusy(true);
+    setShareHint("");
+    try {
+      const res = await fetch(`/point-calc/${event.slug}/share-image?${params}`);
+      if (!res.ok) throw new Error("カード画像を作れませんでした");
+      const blob = await res.blob();
+      const file = new File([blob], resultCardFilename, { type: "image/png" });
+      if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file], text: imageShareText })) {
+        try {
+          await navigator.share({ files: [file], text: imageShareText });
+          sendGAEvent("event", "share", { method: "image_share" });
+        } catch (error) {
+          if (!(error instanceof Error && error.name === "AbortError")) throw error;
+        }
+        return;
+      }
+      await saveScheduleImage(blob, resultCardFilename);
+      await navigator.clipboard?.writeText(imageShareText);
+      setShareHint("画像を保存し、共有する文章をコピーしました。X や LINE に画像を付けて、文章を貼り付けてください。");
+      sendGAEvent("event", "share", { method: "image_share_fallback" });
+    } catch {
+      setShareHint("共有できませんでした。もう一度試すか、下のボタンで文章だけ共有してください。");
+    } finally {
+      setShareBusy(false);
+    }
+  };
 
   return (
     <>
@@ -266,13 +317,13 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
           <figure className="mt-3">
             <Image
               src="/images/koukanfuda-location.png"
-              alt="交換所の画面。右上に交換札のアイコンと、持っている枚数が出ています"
-              width={375}
-              height={155}
-              className="h-auto w-full max-w-xs rounded-lg border border-notebook-line"
+              alt="交換所の画面。右上に持っている交換札の枚数があり、左に五虎退(ほうき係)がいます"
+              width={1179}
+              height={890}
+              className="h-auto w-full max-w-sm rounded-lg border border-notebook-line"
               unoptimized
             />
-            <figcaption className="mt-1 text-xs text-notebook-muted">交換所の右上に、持っている{ticket.name}の枚数が出ています。</figcaption>
+            <figcaption className="mt-1 text-xs text-notebook-muted">交換所の右上に、持っている{ticket.name}の枚数が出ています。左が五虎退(ほうき係)です。</figcaption>
           </figure>
         </section>
 
@@ -480,6 +531,34 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
         {/* 結果を文章で共有 */}
         <section className="px-1 py-2">
           <h2 className="mb-3 text-center text-base font-extrabold">結果を共有</h2>
+          <div className="mb-3 text-center">
+            <label className="inline-flex cursor-pointer items-center justify-center gap-2 text-sm font-bold">
+              <input
+                type="checkbox"
+                checked={includeResult}
+                onChange={(e) => setIncludeResult(e.target.checked)}
+                className="size-5 accent-notebook-red"
+              />
+              結果をリンクに入れる
+            </label>
+            <p className="text-xs text-notebook-muted">
+              {includeResult ? "リンクを開くと同じ入力で計算ツールが開きます" : "リンクを開くとリセットされた計算ツールが開きます"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { void handleShareImage(); }}
+            disabled={shareBusy}
+            className="mb-3 flex min-h-14 w-full flex-col items-center justify-center rounded-xl bg-notebook-red px-3 text-base font-extrabold text-white shadow-md hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue disabled:opacity-60"
+          >
+            {shareBusy ? "画像を作っています…" : "画像つきで共有"}
+          </button>
+          {shareHint && (
+            <p role="status" className="mb-3 rounded-sm border border-brand-yellow bg-[#fff6d9] px-3 py-2 text-center text-xs font-bold text-[#7a5a00]">
+              {shareHint}
+            </p>
+          )}
+          <p className="mb-2 text-center text-xs text-notebook-muted">テキストで共有</p>
           <div className="grid grid-cols-2 gap-3">
             <a href={`https://line.me/R/share?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" onClick={() => sendGAEvent("event", "share", { method: "LINE" })} className="flex min-h-12 items-center justify-center rounded-xl bg-notebook-green px-3 text-sm font-bold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">LINEで共有</a>
             <a href={`https://x.com/intent/post?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" onClick={() => sendGAEvent("event", "share", { method: "X" })} className="flex min-h-12 items-center justify-center rounded-xl bg-[#3d3b37] px-3 text-sm font-bold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue">Xで共有</a>
