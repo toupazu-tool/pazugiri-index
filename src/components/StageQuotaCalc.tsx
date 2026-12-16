@@ -13,7 +13,7 @@ import { stageLabel, unitOf, type Stage, type StageEvent, type StageReward } fro
 import { saveScheduleImage } from "@/lib/scheduleTableImage";
 import { listEventDates } from "@/lib/sharedResult";
 import { site } from "@/lib/site";
-import { calcRepeatQuota, calcStageQuotas, repeatGoalPoints, repeatSetsEarned, type RepeatQuota, type StageQuota } from "@/lib/stageQuota";
+import { calcRepeatQuota, calcStageQuotas, defaultStageGoalReward, formatStageGoals, parseStageGoals, repeatGoalPoints, repeatSetsEarned, resolveStageGoal, type RepeatQuota, type StageQuota } from "@/lib/stageQuota";
 import { useNow } from "@/lib/useNow";
 
 // 日本時間の日付を「2026-12-16」の形で出す（PHPの date('Y-m-d') に近い）
@@ -47,14 +47,14 @@ function CardTitle({ no, color, children, right }: { no: string; color: string; 
   );
 }
 
-// ステージの到達報酬の一覧（交換札は朱色で目立たせる）
+// ステージの到達報酬の一覧（交換札は朱色で目立たせる。「目標」は選んだ目標の報酬に付ける）
 function StageRewardList({ rewards, current, goal, unit, ticketName }: { rewards: StageReward[]; current: number; goal: number | null; unit: string; ticketName: string }) {
   return (
     <ol className="space-y-1.5">
       {rewards.map((r) => {
         const reached = current >= r.requiredPoints;
         const isTicket = r.tickets > 0;
-        const isGoal = isTicket && r.requiredPoints === goal;
+        const isGoal = r.requiredPoints === goal;
         return (
           <li
             key={`${r.requiredPoints}-${r.name}`}
@@ -76,7 +76,7 @@ function StageRewardList({ rewards, current, goal, unit, ticketName }: { rewards
             </span>
             <span className="flex shrink-0 flex-col items-end gap-0.5 text-xs font-bold">
               {isTicket && <span className="-rotate-3 rounded-sm bg-notebook-red px-1.5 py-0.5 text-white">{ticketName}×{r.tickets}</span>}
-              {isGoal && !reached && <span className="text-notebook-red">目標</span>}
+              {isGoal && !reached && <span className={isTicket ? "text-notebook-red" : "rounded-full border border-notebook-red px-1.5 text-notebook-red"}>目標</span>}
               {reached
                 ? <span className="rounded-full bg-notebook-green px-2 py-0.5 text-white">✓ もらえた</span>
                 : <span className="whitespace-nowrap text-notebook-muted">あと{(r.requiredPoints - current).toLocaleString()}</span>}
@@ -85,6 +85,116 @@ function StageRewardList({ rewards, current, goal, unit, ticketName }: { rewards
         );
       })}
     </ol>
+  );
+}
+
+// 選択肢に出す報酬の名前（「小判×200」のように名前に数が入っていればそのまま。入っていなければ数を足す）
+const rewardLabel = (r: StageReward) => (r.amount > 1 && !r.name.includes("×") ? r.name + "×" + r.amount : r.name);
+
+// 目標の報酬を選ぶ欄（初期値は、そのステージの交換札）
+// スマホでは、ふつうのプルダウンだと長い報酬名のうしろのポイントが「…」で切れてしまうので、
+// 押すと報酬の一覧が開く形にして、名前とポイントを折り返して全部見せる
+function StageGoalSelect({ stage, selected, onChange, unit, selectId, ticketName }: {
+  stage: Stage;
+  selected: number | null;
+  onChange: (points: number | null) => void;
+  unit: string;
+  selectId: string;
+  ticketName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const def = defaultStageGoalReward(stage);
+  const { reward, custom } = resolveStageGoal(stage, selected);
+  const rewards = [...stage.rewards].sort((a, b) => a.requiredPoints - b.requiredPoints);
+  const isDefaultReward = (r: StageReward) => def !== null && r.requiredPoints === def.requiredPoints;
+  const choose = (r: StageReward | null) => {
+    // 初期値の交換札（または「選ばない」）を選んだら、初期値（null）として持つ
+    onChange(r === null || isDefaultReward(r) ? null : r.requiredPoints);
+    setOpen(false);
+  };
+  const listId = selectId + "-list";
+  return (
+    <div
+      className="mt-3 rounded-lg border border-notebook-line bg-[#fffaf0] p-3"
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          document.getElementById(selectId)?.focus();
+        }
+      }}
+    >
+      <div className="flex items-center gap-2">
+        <span id={selectId + "-label"} className="flex items-center gap-1 text-xs font-extrabold">
+          <span aria-hidden="true">🎯</span>目標の報酬
+        </span>
+        {custom && (
+          <button type="button" onClick={() => choose(null)} className="ml-auto min-h-8 cursor-pointer rounded-full border border-notebook-line bg-white px-2.5 text-xs font-bold text-notebook-muted hover:bg-notebook-beige focus-visible:outline-2 focus-visible:outline-brand-blue">
+            {def ? ticketName + "に戻す" : "選ばない"}
+          </button>
+        )}
+      </div>
+      <button
+        type="button"
+        id={selectId}
+        aria-labelledby={selectId + "-label " + selectId}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((v) => !v)}
+        className="mt-1.5 flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-sm border border-slate-300 bg-white px-3 py-2 text-left text-base font-bold outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+      >
+        {reward ? (
+          <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
+            <span className="break-words">{rewardLabel(reward)}</span>
+            <span className="whitespace-nowrap tabular-nums">{reward.requiredPoints.toLocaleString()}{unit}</span>
+          </span>
+        ) : (
+          <span className="min-w-0 flex-1 text-notebook-muted">目標の報酬を選ぶ</span>
+        )}
+        <span aria-hidden="true" className={"shrink-0 text-xs text-notebook-muted transition " + (open ? "rotate-180" : "")}>▼</span>
+      </button>
+      {open && (
+        <ul id={listId} aria-labelledby={selectId + "-label"} className="mt-1.5 max-h-80 space-y-1 overflow-y-auto rounded-sm border border-notebook-line bg-white p-1">
+          {!def && (
+            <li>
+              <button type="button" aria-pressed={!reward} onClick={() => choose(null)} className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-notebook-muted hover:bg-notebook-beige focus-visible:outline-2 focus-visible:outline-brand-blue">
+                選ばない（{ticketName}の報酬がないステージ）
+              </button>
+            </li>
+          )}
+          {rewards.map((r) => {
+            const picked = reward !== null && reward.requiredPoints === r.requiredPoints;
+            const isTicket = r.tickets > 0;
+            return (
+              <li key={r.requiredPoints + "-" + r.name}>
+                <button
+                  type="button"
+                  aria-pressed={picked}
+                  onClick={() => choose(r)}
+                  className={"flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md border-2 px-2 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-brand-blue " + (
+                    picked ? "border-notebook-red bg-[#fff4f1]" : isTicket ? "border-notebook-red/40 bg-white hover:bg-[#fff4f1]" : "border-transparent bg-white hover:bg-[#fffaf0]"
+                  )}
+                >
+                  <Image src={r.image} alt="" width={32} height={32} className="size-7 shrink-0" unoptimized={r.image.endsWith(".svg")} />
+                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm font-bold">
+                    <span className="break-words">{rewardLabel(r)}</span>
+                    <span className="whitespace-nowrap text-xs font-extrabold text-notebook-muted tabular-nums">{r.requiredPoints.toLocaleString()}{unit}</span>
+                  </span>
+                  {isDefaultReward(r) && <span className="shrink-0 rounded-full bg-notebook-beige px-1.5 py-0.5 text-[0.65rem] font-bold text-notebook-muted">初期値</span>}
+                  {picked && <span aria-hidden="true" className="shrink-0 text-sm font-extrabold text-notebook-red">✓</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="mt-1.5 text-xs text-notebook-muted">
+        {custom
+          ? "選んだ「" + (reward ? rewardLabel(reward) : "") + "」までの1日の目安を出します。"
+          : def
+            ? "はじめは" + ticketName + "です。押すと、ほしい報酬に変えられます。"
+            : "このステージには" + ticketName + "の報酬がないので、目標を選ぶと1日の目安が出ます。"}
+      </p>
+    </div>
   );
 }
 
@@ -187,6 +297,7 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
   const [days, setDays] = useState(() => listEventDates(event.start, event.end).map((date) => ({ date, playable: true })));
   const [points, setPoints] = useState<number[]>(() => event.stages.map(() => 0)); // ステージごとの今のステージポイント
   const [repeatSets, setRepeatSets] = useState<number[]>(() => event.stages.map(() => 0)); // ステージごとの、繰り返し報酬をほしいセット数
+  const [goals, setGoals] = useState<(number | null)[]>(() => event.stages.map(() => null)); // ステージごとに選んだ目標の到達ポイント（null は初期値の交換札）
   const [tickets, setTickets] = useState(0); // 持っている交換札
   const [activeTab, setActiveTab] = useState(0); // 開いているステージのタブ（0 から数える）
   const [loaded, setLoaded] = useState(false); // 保存データを読み終わったか
@@ -209,7 +320,7 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
     }
     // 共有URLに値があればURLを優先。なければ前回ブラウザに保存した内容を使う
     const params = new URLSearchParams(window.location.search);
-    const hasUrl = params.has("tickets") || params.has("stages") || params.has("days");
+    const hasUrl = params.has("tickets") || params.has("stages") || params.has("days") || params.has("goals");
     const pick = (name: string) => (hasUrl ? params.get(name) : saved[name] ?? null);
 
     const ticketsParam = pick("tickets");
@@ -225,6 +336,13 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
       const list = repeatParam.split(",");
       setRepeatSets((prev) => prev.map((_, i) => toCount(list[i])));
     }
+    // ステージごとの目標（前のバージョンの保存データ・共有リンクにはないので、なければ初期値の交換札のまま）
+    // 共有リンクで開いたときは、リンクに goals がなければ初期値に戻す（送った人の画面と同じにする）
+    const goalsParam = pick("goals");
+    setGoals(() => {
+      const parsed = parseStageGoals(goalsParam, event.stages.length);
+      return event.stages.map((st, i) => (resolveStageGoal(st, parsed[i]).custom ? parsed[i] : null));
+    });
     const tab = toCount(saved.tab);
     if (tab < event.stages.length) setActiveTab(tab);
     const daysParam = pick("days");
@@ -232,6 +350,7 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
     setDays((prev) => prev.map((day, i) => ({ ...day, playable: daysParam ? daysParam[i] === "1" : day.date >= todayStr })));
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ステージの中身はページを開いている間は変わらない
   }, [STORAGE_KEY, event.stages.length]);
 
   // 入力が変わるたびにブラウザへ保存（読み込みが終わる前は保存しない）
@@ -246,18 +365,22 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
           days: days.map((day) => (day.playable ? "1" : "0")).join(""),
           tab: String(activeTab),
           repeat: repeatSets.join(","),
+          goals: formatStageGoals(goals),
         }),
       );
     } catch {
       // プライベートモードなどで保存できないときは、入力の復元を諦める
     }
-  }, [loaded, tickets, points, days, activeTab, repeatSets, STORAGE_KEY]);
+  }, [loaded, tickets, points, days, activeTab, repeatSets, goals, STORAGE_KEY]);
 
-  const result = calcStageQuotas(event, points, tickets, days);
+  const result = calcStageQuotas(event, points, tickets, days, goals);
   // まだ解放されていないステージか（時刻がわかるまでは、解放済みとして出す）
   const isLocked = (openAt: string) => (now ? now < new Date(openAt) : false);
   const setPoint = (index: number, value: number) => setPoints((prev) => prev.map((p, i) => (i === index ? value : p)));
   const setRepeatSet = (index: number, value: number) => setRepeatSets((prev) => prev.map((n, i) => (i === index ? value : n)));
+  const setGoal = (index: number, value: number | null) => setGoals((prev) => prev.map((g, i) => (i === index ? value : g)));
+  // 目標を交換札から変えたステージがあるか（「あなたの目標」の説明文を変える）
+  const hasCustomGoal = result.stages.some((s) => s.goalCustom && s.status !== "preparing");
   // 繰り返し報酬のセット数の結果（交換札のノルマとは別。セット数が 0 のステージは null）
   const repeatResults = event.stages.map((s, i) => calcRepeatQuota(s, repeatSets[i] ?? 0, points[i] ?? 0, days));
   const repeatRows = result.stages.flatMap((s, i) => (repeatResults[i] ? [{ s, i, rq: repeatResults[i] }] : []));
@@ -294,7 +417,7 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
   // 共有テキスト（ノルマがあるステージだけ並べる）
   const todoLines = result.stages
     .filter((s) => s.status === "todo")
-    .map((s) => `・${stageLabel(s.stage)}：1日${s.dailyQuota.toLocaleString()}${unit}`);
+    .map((s) => `・${stageLabel(s.stage)}：1日${s.dailyQuota.toLocaleString()}${unit}${s.goalCustom && s.goalReward ? `（${rewardLabel(s.goalReward)}まで）` : ""}`);
   const shareBody = [
     `ぱずぎりイベント【${event.name}】`,
     result.ticketsNeeded === 0 ? `${ticket.name}は${ticket.required}枚そろいました！` : `${ticket.name}：あと${result.ticketsNeeded}枚`,
@@ -311,6 +434,9 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
   });
   // 繰り返し報酬のセット数は、入れた人だけリンクに足す（今までのリンクの形は変えない）
   if (repeatSets.some((n) => n > 0)) params.set("repeat", repeatSets.join(","));
+  // 目標を初期値から変えたステージがあるときだけ、リンクに足す（今までのリンクの形は変えない）
+  const goalsParam = formatStageGoals(goals);
+  if (goalsParam) params.set("goals", goalsParam);
   const pageUrl = `${site.url}/point-calc/${event.slug}`;
   const shareUrl = includeResult ? `${pageUrl}?${params}` : pageUrl;
   const shareText = `${shareBody}\n${includeResult ? "▼表で確認する" : "▼ノルマ計算ツール"}\n${shareUrl}`;
@@ -496,18 +622,37 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
                 {q.status === "todo" && (
                   <>
                     <p className="text-xs font-bold">このステージの1日の目安</p>
+                    {q.goalCustom && q.goalReward && (
+                      <p className="mt-1 inline-block max-w-full truncate rounded-full border border-notebook-red bg-white px-2 py-0.5 text-xs font-bold text-notebook-red">🎯 目標：{rewardLabel(q.goalReward)}</p>
+                    )}
                     <p className="text-3xl font-extrabold text-notebook-red">{q.dailyQuota.toLocaleString()}<span className="ml-1 text-base">{unit}</span></p>
                     <p className="text-xs text-notebook-muted">目標 {q.goal?.toLocaleString()}{unit}まで あと{q.rest.toLocaleString()}{unit}／残り{q.remainingDays}日</p>
                   </>
                 )}
                 {q.status === "done" && (
-                  <p className="font-extrabold text-notebook-green">
-                    {q.ticketsLeft === 0 ? `✓ このステージの${ticket.name}はもらえました` : `✓ ${ticket.name}は足りています`}
-                  </p>
+                  q.goalCustom && q.goalReward ? (
+                    <p className="font-extrabold text-notebook-green">✓ 目標の「{rewardLabel(q.goalReward)}」まで届きました</p>
+                  ) : (
+                    <p className="font-extrabold text-notebook-green">
+                      {q.ticketsLeft === 0 ? `✓ このステージの${ticket.name}はもらえました` : `✓ ${ticket.name}は足りています`}
+                    </p>
+                  )
                 )}
                 {q.status === "noTicket" && <p className="text-xs font-bold text-notebook-muted">このステージには{ticket.name}の報酬がありません。</p>}
                 {q.status === "preparing" && <p className="font-bold text-notebook-muted">報酬は準備中です。わかりしだい追加します。</p>}
               </div>
+
+              {/* 目標の報酬を選ぶ欄（報酬が準備中のステージには出さない） */}
+              {stage.rewards.length > 0 && (
+                <StageGoalSelect
+                  stage={stage}
+                  selected={goals[activeTab] ?? null}
+                  onChange={(v) => setGoal(activeTab, v)}
+                  unit={unit}
+                  selectId={"stage-goal-" + activeTab}
+                  ticketName={ticket.name}
+                />
+              )}
 
               {stage.rewards.length > 0 && (
                 <div className="mt-4">
@@ -603,7 +748,11 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
           </div>
 
           <h3 className="border-t border-dashed border-notebook-line pt-4 text-center text-sm font-extrabold">ステージごとの1日の目安</h3>
-          <p className="mt-1 mb-3 text-center text-xs text-notebook-muted">（{ticket.name}の報酬までの残り ÷ そのステージの残り日数）</p>
+          <p className="mt-1 mb-3 text-center text-xs text-notebook-muted">
+            {hasCustomGoal
+              ? `（選んだ目標の報酬までの残り ÷ そのステージの残り日数。目標を変えていないステージは${ticket.name}まで）`
+              : `（${ticket.name}の報酬までの残り ÷ そのステージの残り日数）`}
+          </p>
           <ul className="divide-y divide-notebook-line overflow-hidden rounded-lg border border-notebook-line">
             {result.stages.map((s, i) => {
               const rowLocked = isLocked(s.stage.openAt);
@@ -618,6 +767,9 @@ export function StageQuotaCalc({ event }: { event: StageEvent }) {
                     <span className="grid size-7 shrink-0 place-items-center rounded-full bg-notebook-beige text-xs font-extrabold">{s.stage.no}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{stageLabel(s.stage)}</span>
+                      {s.goalCustom && s.goalReward && s.status !== "preparing" && (
+                        <span className="block truncate text-xs font-bold text-notebook-red">🎯 {rewardLabel(s.goalReward)}</span>
+                      )}
                       <span className="block text-xs text-notebook-muted tabular-nums">
                         {rowLocked
                           ? `🔒 ${formatStart(s.stage.openAt)}から`

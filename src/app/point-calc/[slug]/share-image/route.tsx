@@ -6,7 +6,7 @@ import { getEventBySlug } from "@/lib/eventSource";
 import { createResultOgImage, createStageResultOgImage } from "@/lib/ogImage";
 import { calcSharedResult, listEventDates } from "@/lib/sharedResult";
 import { stageLabel, unitOf } from "@/lib/events";
-import { calcStageQuotas } from "@/lib/stageQuota";
+import { calcStageQuotas, parseStageGoals } from "@/lib/stageQuota";
 
 const toCount = (value: string | null) => {
   const n = Number(value);
@@ -28,7 +28,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       date,
       playable: daysParam ? daysParam[i] === "1" : true,
     }));
-    const result = calcStageQuotas(event, points, toCount(query.get("tickets")), days);
+    // ステージごとに選んだ目標（リンクに goals があるときだけ。なければ初期値の交換札）
+    const goals = parseStageGoals(query.get("goals"), event.stages.length);
+    const result = calcStageQuotas(event, points, toCount(query.get("tickets")), days, goals);
     image = await createStageResultOgImage({
       eventName: event.name,
       unit,
