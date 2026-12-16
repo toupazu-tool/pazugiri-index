@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/lib/site";
 import {
-  CONFIRMED_MAX_LEVEL,
+  TOOL_MAX_LEVEL,
   cumulativeToNext,
   levelTable,
   needAtLevel,
@@ -24,11 +24,11 @@ import {
 } from "@/lib/emakiTableImage";
 
 const STORAGE_KEY = "toupazu-emaki-level";
-const TABLE_ROWS = levelTable(CONFIRMED_MAX_LEVEL);
+const TABLE_ROWS = levelTable(TOOL_MAX_LEVEL);
 const TABLE_COLUMNS = splitTableColumns(TABLE_ROWS, 2);
 
 function clampLevel(value: number): number {
-  return Math.min(CONFIRMED_MAX_LEVEL, Math.max(1, Math.floor(value)));
+  return Math.min(TOOL_MAX_LEVEL, Math.max(1, Math.floor(value)));
 }
 
 function parseOptionalNumber(value: string): number | "" {
@@ -176,7 +176,7 @@ export function EmakiLevelCalc() {
         <section aria-labelledby="emaki-table" className="rounded-2xl border border-notebook-line bg-notebook-paper px-3 py-5 shadow-[0_4px_8px_rgba(90,70,48,0.3)] sm:p-5">
           <div className="mb-4 flex items-center gap-2 border-b border-notebook-line pb-3">
             <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-yellow text-xs font-bold text-white">01</span>
-            <h2 id="emaki-table" className="scroll-mt-5 text-base font-extrabold">Lv1〜{CONFIRMED_MAX_LEVEL}の経験値表</h2>
+            <h2 id="emaki-table" className="scroll-mt-5 text-base font-extrabold">Lv1〜{TOOL_MAX_LEVEL}の経験値表</h2>
           </div>
           <p className="mb-2 text-center text-xs font-bold text-notebook-muted sm:hidden">
             ← 表は横にスクロールできます →
@@ -278,7 +278,7 @@ export function EmakiLevelCalc() {
           </div>
 
           <p className="mb-4 rounded-sm border border-brand-yellow bg-[#fff6d9] px-3 py-2 text-sm font-bold text-[#7a5a00]">
-            現時点で計算可能なレベルは最大５０までとなります。５１以上はデータが集まり次第追加予定です。
+            現時点で計算可能なレベルは最大６０までとなります。６１以上はデータが集まり次第追加予定です。
           </p>
           <p className="mb-4 text-xs text-notebook-muted">入力内容は、お使いの端末のブラウザにだけ保存されます。</p>
 
@@ -291,7 +291,7 @@ export function EmakiLevelCalc() {
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  max={CONFIRMED_MAX_LEVEL}
+                  max={TOOL_MAX_LEVEL}
                   value={level}
                   placeholder="1"
                   onChange={(e) => {
@@ -301,7 +301,7 @@ export function EmakiLevelCalc() {
                   className="min-h-14 w-full min-w-0 bg-transparent text-2xl font-bold outline-none"
                 />
               </div>
-              <p className="mt-2 text-xs text-notebook-muted">絵巻守証に出ているレベルを入れてください。（1〜{CONFIRMED_MAX_LEVEL}）</p>
+              <p className="mt-2 text-xs text-notebook-muted">絵巻守証に出ているレベルを入れてください。（1〜{TOOL_MAX_LEVEL}）</p>
             </div>
 
             <div>
@@ -329,7 +329,7 @@ export function EmakiLevelCalc() {
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  max={CONFIRMED_MAX_LEVEL}
+                  max={TOOL_MAX_LEVEL}
                   value={target}
                   placeholder="未入力"
                   onChange={(e) => {

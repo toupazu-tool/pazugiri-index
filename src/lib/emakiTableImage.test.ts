@@ -19,6 +19,13 @@ describe("splitTableColumns", () => {
     expect(right).toEqual(Array.from({ length: 25 }, (_, i) => i + 26));
   });
 
+  it("60行を2列にすると Lv1〜30 と Lv31〜60 になる", () => {
+    const rows = Array.from({ length: 60 }, (_, i) => i + 1);
+    const [left, right] = splitTableColumns(rows, 2);
+    expect(left).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    expect(right).toEqual(Array.from({ length: 30 }, (_, i) => i + 31));
+  });
+
   it("割り切れないときは前の列が多くなる", () => {
     const [left, right] = splitTableColumns([1, 2, 3, 4, 5], 2);
     expect(left).toEqual([1, 2, 3]);
