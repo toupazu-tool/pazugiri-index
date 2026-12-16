@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <circle cx="64" cy="64" r="62" fill="#fdf3d6"/>
-  <g transform="rotate(-18 64 68)">
+  <g transform="translate(6 1)">
     <!-- 下の左 -->
-    <g transform="translate(28 70)">
-      <rect x="8" y="0" width="34" height="24" rx="6" fill="#d4622e"/>
-      <path d="M14 6h22" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
-      <path d="M16 16h18" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="10" cy="12" rx="10" ry="12" fill="#f3d7a0" stroke="#c45a2c" stroke-width="2.5"/>
-      <ellipse cx="10" cy="12" rx="5.5" ry="6.5" fill="none" stroke="#e0b56e" stroke-width="1.6"/>
-      <ellipse cx="10" cy="12" rx="2" ry="2.4" fill="#e8c484"/>
+    <g transform="translate(22 62) rotate(-22 26 14)">
+      <rect x="10" y="0" width="32" height="28" rx="8" fill="#d4622e"/>
+      <path d="M18 8h18" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 19h16" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="12" cy="14" rx="12" ry="14" fill="#f4d9a4" stroke="#b34a22" stroke-width="2.8"/>
+      <ellipse cx="12" cy="14" rx="6.5" ry="7.5" fill="none" stroke="#e0b56e" stroke-width="1.8"/>
+      <circle cx="12" cy="14" r="2.4" fill="#e6c07a"/>
     </g>
     <!-- 下の右 -->
-    <g transform="translate(58 74)">
-      <rect x="8" y="0" width="36" height="24" rx="6" fill="#c95628"/>
-      <path d="M14 6h24" stroke="#a94520" stroke-width="2" stroke-linecap="round"/>
-      <path d="M16 16h20" stroke="#a94520" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="10" cy="12" rx="10" ry="12" fill="#f6dcaa" stroke="#c45a2c" stroke-width="2.5"/>
-      <ellipse cx="10" cy="12" rx="5.5" ry="6.5" fill="none" stroke="#e0b56e" stroke-width="1.6"/>
-      <ellipse cx="10" cy="12" rx="2" ry="2.4" fill="#e8c484"/>
+    <g transform="translate(52 62) rotate(-22 26 14)">
+      <rect x="10" y="0" width="34" height="28" rx="8" fill="#c95628"/>
+      <path d="M18 8h20" stroke="#a94520" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 19h18" stroke="#a94520" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="12" cy="14" rx="12" ry="14" fill="#f6dcaa" stroke="#b34a22" stroke-width="2.8"/>
+      <ellipse cx="12" cy="14" rx="6.5" ry="7.5" fill="none" stroke="#e0b56e" stroke-width="1.8"/>
+      <circle cx="12" cy="14" r="2.4" fill="#e6c07a"/>
     </g>
-    <!-- 上 -->
-    <g transform="translate(44 46)">
-      <rect x="8" y="0" width="36" height="24" rx="6" fill="#dc6a32"/>
-      <path d="M14 6h24" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
-      <path d="M16 16h20" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="10" cy="12" rx="10" ry="12" fill="#f6deb0" stroke="#c45a2c" stroke-width="2.5"/>
-      <ellipse cx="10" cy="12" rx="5.5" ry="6.5" fill="none" stroke="#e0b56e" stroke-width="1.6"/>
-      <ellipse cx="10" cy="12" rx="2" ry="2.4" fill="#e8c484"/>
+    <!-- 上：下の2本のあいだに積む -->
+    <g transform="translate(37 36) rotate(-22 26 14)">
+      <rect x="10" y="0" width="34" height="28" rx="8" fill="#dc6a32"/>
+      <path d="M18 8h20" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
+      <path d="M18 19h18" stroke="#b84e24" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="12" cy="14" rx="12" ry="14" fill="#f7deb2" stroke="#b34a22" stroke-width="2.8"/>
+      <ellipse cx="12" cy="14" rx="6.5" ry="7.5" fill="none" stroke="#e0b56e" stroke-width="1.8"/>
+      <circle cx="12" cy="14" r="2.4" fill="#e6c07a"/>
     </g>
   </g>
 </svg>
