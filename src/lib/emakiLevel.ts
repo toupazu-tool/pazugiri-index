@@ -2,14 +2,17 @@
 // 上限レベルが分かったら、下の2つの数字を変えれば全体に反映される
 
 /** ゲーム画面のスクショで確認できている最大レベル。これより上は予測 */
-export const CONFIRMED_MAX_LEVEL = 50;
+export const CONFIRMED_MAX_LEVEL = 51;
+
+/** 表と計算ツールで扱う最大レベル。確認済みなのはLv51までで、Lv52〜60は同じ式を延ばした値 */
+export const TOOL_MAX_LEVEL = 60;
 
 /** このツールで計算できる最大レベル。上限が分かったらここを変える */
 export const COMPUTE_MAX_LEVEL = 99;
 
 /** ゲーム画面で実測できたレベル（表の「✓」に使う） */
 export const MEASURED_LEVELS: ReadonlySet<number> = new Set([
-  1, 2, 3, 5, 9, 14, 16, 24, 26, 30, 31, 38, 42, 46, 50,
+  1, 2, 3, 5, 9, 14, 16, 24, 26, 30, 31, 38, 42, 46, 50, 51,
 ]);
 
 const BASE = 105;
@@ -65,7 +68,7 @@ export function levelStartXp(level: number): number {
   return level <= 1 ? 0 : cumulativeToNext(level - 1);
 }
 
-/** 確認できている範囲を超えているか（Lv51以上は予測） */
+/** 確認できている範囲を超えているか（Lv52以上は予測） */
 export function isPredictedLevel(level: number): boolean {
   return level > CONFIRMED_MAX_LEVEL;
 }
@@ -128,7 +131,7 @@ export type LevelTableRow = {
 };
 
 /** Lv1〜max までの一覧表用データ（レベル累計はそのレベルになったときの累計） */
-export function levelTable(maxLevel: number = CONFIRMED_MAX_LEVEL): LevelTableRow[] {
+export function levelTable(maxLevel: number = TOOL_MAX_LEVEL): LevelTableRow[] {
   const rows: LevelTableRow[] = [];
   for (let level = 1; level <= maxLevel; level++) {
     rows.push({

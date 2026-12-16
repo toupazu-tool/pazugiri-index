@@ -9,6 +9,8 @@ import {
   remainingToTarget,
   isPredictedLevel,
   CONFIRMED_MAX_LEVEL,
+  TOOL_MAX_LEVEL,
+  MEASURED_LEVELS,
   levelTable,
 } from "./emakiLevel";
 
@@ -29,10 +31,11 @@ const measuredCumulative: Record<number, number> = {
   42: 1023402,
   46: 1311367,
   50: 1663115,
+  51: 1762610,
 };
 
 describe("cumulativeToNext", () => {
-  it("実測15点が1の位まで一致する", () => {
+  it("実測16点が1の位まで一致する", () => {
     for (const [level, expected] of Object.entries(measuredCumulative)) {
       expect(cumulativeToNext(Number(level)), `T(${level})`).toBe(expected);
     }
@@ -100,7 +103,8 @@ describe("remainingToNext / progressPercent / remainingToTarget", () => {
 });
 
 describe("isPredictedLevel", () => {
-  it("Lv50までは確認済み、51以上は予測", () => {
+  it("Lv51までは確認済み、52以上は予測", () => {
+    expect(CONFIRMED_MAX_LEVEL).toBe(51);
     expect(isPredictedLevel(CONFIRMED_MAX_LEVEL)).toBe(false);
     expect(isPredictedLevel(CONFIRMED_MAX_LEVEL + 1)).toBe(true);
   });
@@ -108,18 +112,64 @@ describe("isPredictedLevel", () => {
 
 describe("levelTable", () => {
   it("レベル累計はそのレベルになったときの累計で、必要経験値は次のLvまでの必要量", () => {
-    const rows = levelTable(CONFIRMED_MAX_LEVEL);
-    expect(rows).toHaveLength(CONFIRMED_MAX_LEVEL);
+    const rows = levelTable();
+    expect(rows).toHaveLength(TOOL_MAX_LEVEL);
     expect(rows[0]).toMatchObject({ level: 1, levelCumulative: 0, need: 105 });
     expect(rows[1]).toMatchObject({ level: 2, levelCumulative: 105, need: 469 });
     expect(rows[2]).toMatchObject({ level: 3, levelCumulative: 574, need: 975 });
-    const last = rows[CONFIRMED_MAX_LEVEL - 1];
-    expect(last).toMatchObject({
+    const lv50 = rows[49];
+    expect(lv50).toMatchObject({
       level: 50,
       levelCumulative: 1_568_474,
       need: 94_641,
     });
-    expect(last.levelCumulative).toBe(cumulativeToNext(49));
-    expect(last.need).toBe(needAtLevel(50));
+    expect(lv50.levelCumulative).toBe(cumulativeToNext(49));
+    expect(lv50.need).toBe(needAtLevel(50));
+    const last = rows[TOOL_MAX_LEVEL - 1];
+    expect(last.level).toBe(60);
+    expect(last.levelCumulative).toBe(cumulativeToNext(59));
+  });
+
+  it("Lv51は実測、Lv52〜60は予測として扱う", () => {
+    const rows = levelTable();
+    expect(MEASURED_LEVELS.has(51)).toBe(true);
+    expect(rows[50].measured).toBe(true);
+    expect(rows.slice(51).every((row) => !row.measured)).toBe(true);
+  });
+});
+
+describe("Lv51〜60", () => {
+  // 「次のレベルへの累計」T(L)。Lv51はゲーム画面で確認済み
+  const expected: Record<number, number> = {
+    51: 1762610,
+    52: 1867208,
+    53: 1977171,
+    54: 2092774,
+    55: 2214307,
+    56: 2342074,
+    57: 2476394,
+    58: 2617603,
+    59: 2766055,
+    60: 2922121,
+  };
+
+  it("次のレベルへの累計が期待値と一致する", () => {
+    for (const [level, value] of Object.entries(expected)) {
+      expect(cumulativeToNext(Number(level)), `T(${level})`).toBe(value);
+    }
+  });
+
+  it("表のレベル累計はそのレベルになったときの累計", () => {
+    const rows = levelTable();
+    expect(rows[50]).toMatchObject({ level: 51, levelCumulative: 1663115 });
+    expect(rows[59]).toMatchObject({ level: 60, levelCumulative: 2766055 });
+    for (const row of rows.slice(50)) {
+      expect(row.levelCumulative).toBe(cumulativeToNext(row.level - 1));
+    }
+  });
+
+  it("Lv51・現在経験値1754908なら次まであと7702", () => {
+    expect(validateCurrentXp(51, 1754908).ok).toBe(true);
+    expect(remainingToNext(51, 1754908)).toBe(7702);
   });
 });
