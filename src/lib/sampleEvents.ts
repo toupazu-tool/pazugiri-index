@@ -21,7 +21,7 @@ export const sampleEvents: EventData[] = [
     ],
   },
   // 絵巻船の大掃除（ステージ型）。DB がなくても npm run dev で画面を確かめられるように置いておく
-  // 中身は db/seed/emaki-ship-cleaning-2026-12.sql と同じ（ステージ1〜4の報酬、ステージ1〜3の繰り返し報酬。開始は 18:00）
+  // 中身は db/seed/emaki-ship-cleaning-2026-12.sql と同じ（ステージ1〜5の報酬、ステージ1〜3と5の繰り返し報酬。開始は 18:00）
   {
     slug: "emaki-ship-cleaning-2026-12",
     name: "絵巻船の大掃除",
@@ -98,7 +98,23 @@ export const sampleEvents: EventData[] = [
           { name: "大掃除2日目の思い出", requiredPoints: 1820, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
         ],
       },
-      { no: 5, name: "", openAt: "2026-12-18T00:00:00+09:00", rewards: [] },
+      {
+        no: 5, name: "ホコリをかけて！", openAt: "2026-12-18T00:00:00+09:00",
+        rewards: [
+          { name: "麦×5", requiredPoints: 120, image: "/rewards/icons/wheat.svg", amount: 5, tickets: 0 },
+          { name: "お米×5", requiredPoints: 250, image: "/rewards/icons/rice.svg", amount: 5, tickets: 0 },
+          { name: "葉っぱ×5", requiredPoints: 410, image: "/rewards/icons/leaf.svg", amount: 5, tickets: 0 },
+          { name: "獣の牙", requiredPoints: 570, image: "/rewards/icons/beast-fang.svg", amount: 1, tickets: 0 },
+          { name: "大掃除3日目の思い出", requiredPoints: 760, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+          { name: "【絵馬】師走の大掃除", requiredPoints: 970, image: "/rewards/icons/ema-issun.svg", amount: 1, tickets: 0 },
+          { name: "交換札", requiredPoints: 1190, image: "/rewards/icons/koukanfuda.svg", amount: 1, tickets: 1 },
+          { name: "青の絵具", requiredPoints: 1430, image: "/rewards/icons/blue-paint.svg", amount: 1, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1690, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "大掃除3日目の思い出", requiredPoints: 1960, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+        ],
+        // 繰り返し報酬：1960pt のあと、730pt ごとに 絵馬Pt×12
+        repeat: { name: "絵馬Pt×12", image: "/rewards/icons/ema-points.svg", amount: 12, startPoints: 1960, interval: 730 },
+      },
       { no: 6, name: "", openAt: "2026-12-19T00:00:00+09:00", rewards: [] },
       { no: 7, name: "", openAt: "2026-12-20T00:00:00+09:00", rewards: [] },
       { no: 8, name: "", openAt: "2026-12-21T00:00:00+09:00", rewards: [] },

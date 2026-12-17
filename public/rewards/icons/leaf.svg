@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="62" fill="#fdf3d6"/>
+  <!-- 葉っぱ：明るい緑の葉1枚。真ん中の葉脈と、左右に伸びる葉脈 -->
+  <g transform="rotate(24 64 64)">
+    <path d="M64 16c24 12 34 34 26 56-5 13-16 21-26 25-10-4-21-12-26-25-8-22 2-44 26-56z" fill="#62cf3e" stroke="#3c9330" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M64 108V22" fill="none" stroke="#b6ee7a" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M64 46l-15-9M64 62l-18-8M64 78l-15-6M64 46l15-9M64 62l18-8M64 78l15-6" fill="none" stroke="#a8e86e" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M64 110v-8" fill="none" stroke="#3c9330" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</svg>
