@@ -1,21 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <circle cx="64" cy="64" r="62" fill="#fdf3d6"/>
-  <!-- 羽衣：水色からピンクへ変わる帯を、上は左へ・下は右へふくらむS字に。1本のなめらかなS字の中心線を一定の太さでなぞって、カーブから中央の斜めまで太さをそろえている。まわりに白い星のきらめき -->
-  <defs>
-    <linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="44" y1="26" x2="84" y2="104">
-      <stop offset="0" stop-color="#86bdf4"/>
-      <stop offset="0.35" stop-color="#a9b2f1"/>
-      <stop offset="0.65" stop-color="#d6ade8"/>
-      <stop offset="1" stop-color="#f5a3d3"/>
-    </linearGradient>
-  </defs>
-  <path d="M82 28C62 26 38 30 37 46C36 62 54 60 64 64C74 68 92 66 92 82C92 100 68 108 46 102" fill="none" stroke="#a8826a" stroke-width="19.6" stroke-linecap="butt" stroke-linejoin="round"/>
-  <path d="M82 28C62 26 38 30 37 46C36 62 54 60 64 64C74 68 92 66 92 82C92 100 68 108 46 102" fill="none" stroke="url(#hg)" stroke-width="17" stroke-linecap="butt" stroke-linejoin="round"/>
-  <path d="M 69.61 23.37 C 62.94 23.58 56.36 24.49 50.53 26.43 C 44.71 28.37 39.52 31.36 36.19 36.06 C 32.86 40.77 32.02 47.64 33.49 52.58 C 34.95 57.51 38.75 60.73 42.67 62.53" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.8" stroke-linecap="round"/>
-  <g fill="#ffffff">
-    <path d="M16 38l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z"/>
-    <path d="M100 28l2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6z"/>
-    <path d="M26 86l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z"/>
-    <path d="M110 91l2.2 5.2 5.2 2.2-5.2 2.2-2.2 5.2-2.2-5.2-5.2-2.2 5.2-2.2z"/>
+  <g transform="translate(64 64) scale(0.78) translate(-64 -64)">
+    <!-- 羽衣：水色からピンクへ変わる帯を、上は左へ・下は右へふくらむS字に。1本のなめらかなS字の中心線を一定の太さでなぞって、カーブから中央の斜めまで太さをそろえている。まわりに白い星のきらめき -->
+    <defs>
+      <linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="44" y1="26" x2="84" y2="104">
+        <stop offset="0" stop-color="#86bdf4"/>
+        <stop offset="0.35" stop-color="#a9b2f1"/>
+        <stop offset="0.65" stop-color="#d6ade8"/>
+        <stop offset="1" stop-color="#f5a3d3"/>
+      </linearGradient>
+    </defs>
+    <path d="M82 28C62 26 38 30 37 46C36 62 54 60 64 64C74 68 92 66 92 82C92 100 68 108 46 102" fill="none" stroke="#a8826a" stroke-width="19.6" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M82 28C62 26 38 30 37 46C36 62 54 60 64 64C74 68 92 66 92 82C92 100 68 108 46 102" fill="none" stroke="url(#hg)" stroke-width="17" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M 69.61 23.37 C 62.94 23.58 56.36 24.49 50.53 26.43 C 44.71 28.37 39.52 31.36 36.19 36.06 C 32.86 40.77 32.02 47.64 33.49 52.58 C 34.95 57.51 38.75 60.73 42.67 62.53" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.8" stroke-linecap="round"/>
+    <g fill="#ffffff">
+      <path d="M16 38l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z"/>
+      <path d="M100 28l2.6 6.2 6.2 2.6-6.2 2.6-2.6 6.2-2.6-6.2-6.2-2.6 6.2-2.6z"/>
+      <path d="M26 86l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z"/>
+      <path d="M110 91l2.2 5.2 5.2 2.2-5.2 2.2-2.2 5.2-2.2-5.2-5.2-2.2 5.2-2.2z"/>
+    </g>
   </g>
 </svg>
