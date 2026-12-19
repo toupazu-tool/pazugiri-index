@@ -115,7 +115,25 @@ export const sampleEvents: EventData[] = [
         // 繰り返し報酬：1960pt のあと、730pt ごとに 絵馬Pt×12
         repeat: { name: "絵馬Pt×12", image: "/rewards/icons/ema-points.svg", amount: 12, startPoints: 1960, interval: 730 },
       },
-      { no: 6, name: "", openAt: "2026-12-19T00:00:00+09:00", rewards: [] },
+      {
+        no: 6, name: "垢もピカピカに", openAt: "2026-12-19T00:00:00+09:00",
+        rewards: [
+          { name: "ふさふさの毛×5", requiredPoints: 110, image: "/rewards/icons/fluffy-fur.svg", amount: 5, tickets: 0 },
+          { name: "交換札", requiredPoints: 220, image: "/rewards/icons/koukanfuda.svg", amount: 1, tickets: 1 },
+          { name: "大掃除4日目の思い出", requiredPoints: 360, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+          { name: "サンゴ", requiredPoints: 500, image: "/rewards/icons/coral.svg", amount: 1, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 660, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "ふさふさの毛×5", requiredPoints: 830, image: "/rewards/icons/fluffy-fur.svg", amount: 5, tickets: 0 },
+          { name: "トラの毛皮", requiredPoints: 1010, image: "/rewards/icons/tiger-fur.svg", amount: 1, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1210, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "羽衣", requiredPoints: 1420, image: "/rewards/icons/hagoromo.svg", amount: 1, tickets: 0 },
+          { name: "黄の絵具", requiredPoints: 1640, image: "/rewards/icons/yellow-paint.svg", amount: 1, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1870, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "大掃除4日目の思い出", requiredPoints: 2120, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+        ],
+        // 繰り返し報酬：2120pt のあと、730pt ごとに 絵馬Pt×13
+        repeat: { name: "絵馬Pt×13", image: "/rewards/icons/ema-points.svg", amount: 13, startPoints: 2120, interval: 730 },
+      },
       { no: 7, name: "", openAt: "2026-12-20T00:00:00+09:00", rewards: [] },
       { no: 8, name: "", openAt: "2026-12-21T00:00:00+09:00", rewards: [] },
       { no: 9, name: "", openAt: "2026-12-22T00:00:00+09:00", rewards: [] },
