@@ -134,7 +134,23 @@ export const sampleEvents: EventData[] = [
         // 繰り返し報酬：2120pt のあと、730pt ごとに 絵馬Pt×13
         repeat: { name: "絵馬Pt×13", image: "/rewards/icons/ema-points.svg", amount: 13, startPoints: 2120, interval: 730 },
       },
-      { no: 7, name: "", openAt: "2026-12-20T00:00:00+09:00", rewards: [] },
+      {
+        no: 7, name: "刺客あらわる", openAt: "2026-12-20T00:00:00+09:00",
+        rewards: [
+          { name: "サイコロ×5", requiredPoints: 140, image: "/rewards/icons/dice.svg", amount: 5, tickets: 0 },
+          { name: "大掃除5日目の思い出", requiredPoints: 290, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+          { name: "小判×800", requiredPoints: 470, image: "/rewards/icons/koban.svg", amount: 800, tickets: 0 },
+          { name: "獣の爪×3", requiredPoints: 670, image: "/rewards/icons/beast-claw.svg", amount: 3, tickets: 0 },
+          { name: "交換札", requiredPoints: 890, image: "/rewards/icons/koukanfuda.svg", amount: 1, tickets: 1 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1120, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "赤の絵具", requiredPoints: 1380, image: "/rewards/icons/red-paint.svg", amount: 1, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1660, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1960, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "大掃除5日目の思い出", requiredPoints: 2280, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+        ],
+        // 繰り返し報酬：2280pt のあと、730pt ごとに 絵馬Pt×14
+        repeat: { name: "絵馬Pt×14", image: "/rewards/icons/ema-points.svg", amount: 14, startPoints: 2280, interval: 730 },
+      },
       { no: 8, name: "", openAt: "2026-12-21T00:00:00+09:00", rewards: [] },
       { no: 9, name: "", openAt: "2026-12-22T00:00:00+09:00", rewards: [] },
     ],
