@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="62" fill="#fdf3d6"/>
+  <!-- 獣の爪：茶色い爪2本。根もと（右上）が太く丸く、左下へ細くなって先が鋭くとがる -->
+  <g stroke="#7a4e2a" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="round">
+    <path d="M22 82C25 56 40 37 64 29c12-4 24 1 27 10 3 8-2 15-11 16-20 2-40 12-58 27z" fill="#8f5c34"/>
+    <path d="M46 111c11-17 28-27 49-29 11-1 19 3 19 11 0 8-6 12-14 12-18 0-36 2-54 6z" fill="#8a5831"/>
+  </g>
+  <path d="M35 64c7-16 19-26 34-31 6-2 12-1 16 2" fill="none" stroke="#c08a5c" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M62 102c9-9 21-14 34-16 5-1 10 0 13 2" fill="none" stroke="#bd875a" stroke-width="3" stroke-linecap="round"/>
+</svg>
