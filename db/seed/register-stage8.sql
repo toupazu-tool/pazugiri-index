@@ -1,8 +1,7 @@
 -- 絵巻船の大掃除：ステージ8の報酬と繰り返し報酬を入れる（公開状態・ほかのステージは触らない）
 -- ステージ8「プロもあらわる」（画面では「大掃除6日目：プロもあらわる」）
 -- 素材のアイコンも一緒に入れる（アイコンがまだ無いときだけ）
--- ※290pt の緑の枠の「Lv 1」のカードは、名前がまだわからないので入れていない（木村さんに確認する）
---   入れるときは sort_order 30 を使う
+-- ※290pt の緑の枠の「Lv 1」のカードは、既存の「【絵馬】師走の大掃除」（木村さん確認：絵馬）
 begin;
 
 insert into items (name, kind, icon_url) values
@@ -12,7 +11,8 @@ insert into items (name, kind, icon_url) values
   ('ウロコ', 'material', '/rewards/icons/scale.svg'),
   ('鉄', 'material', '/rewards/icons/iron.svg'),
   ('粘土', 'material', '/rewards/icons/clay.svg'),
-  ('青の絵具', 'material', '/rewards/icons/blue-paint.svg')
+  ('青の絵具', 'material', '/rewards/icons/blue-paint.svg'),
+  ('【絵馬】師走の大掃除', 'other', '/rewards/icons/ema-issun.svg')
 on conflict (name) do nothing;
 
 update items set icon_url = v.icon_url
@@ -23,7 +23,8 @@ from (values
   ('ウロコ', '/rewards/icons/scale.svg'),
   ('鉄', '/rewards/icons/iron.svg'),
   ('粘土', '/rewards/icons/clay.svg'),
-  ('青の絵具', '/rewards/icons/blue-paint.svg')
+  ('青の絵具', '/rewards/icons/blue-paint.svg'),
+  ('【絵馬】師走の大掃除', '/rewards/icons/ema-issun.svg')
 ) as v(name, icon_url)
 where items.name = v.name and items.icon_url is null;
 
@@ -46,7 +47,7 @@ select e.id, s.id, i.id, v.quantity, v.points, v.sort_order
 from (values
   (8, '大掃除6日目の思い出', 1, 90, 10),
   (8, '木の枝', 10, 180, 20),
-  -- 290pt の「Lv 1」のカードは名前がまだわからないので入れていない
+  (8, '【絵馬】師走の大掃除', 1, 290, 30),
   (8, '葉っぱ', 10, 400, 40),
   (8, 'ウロコ', 1, 510, 50),
   (8, '交換札', 1, 640, 60),

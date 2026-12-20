@@ -156,7 +156,7 @@ export const sampleEvents: EventData[] = [
         rewards: [
           { name: "大掃除6日目の思い出", requiredPoints: 90, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
           { name: "木の枝×10", requiredPoints: 180, image: "/rewards/icons/tree-branch.svg", amount: 10, tickets: 0 },
-          // 290pt の「Lv 1」のカードは名前がまだわからないので入れていない
+          { name: "【絵馬】師走の大掃除", requiredPoints: 290, image: "/rewards/icons/ema-issun.svg", amount: 1, tickets: 0 },
           { name: "葉っぱ×10", requiredPoints: 400, image: "/rewards/icons/leaf.svg", amount: 10, tickets: 0 },
           { name: "ウロコ", requiredPoints: 510, image: "/rewards/icons/scale.svg", amount: 1, tickets: 0 },
           { name: "交換札", requiredPoints: 640, image: "/rewards/icons/koukanfuda.svg", amount: 1, tickets: 1 },
