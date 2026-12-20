@@ -151,7 +151,30 @@ export const sampleEvents: EventData[] = [
         // 繰り返し報酬：2280pt のあと、730pt ごとに 絵馬Pt×14
         repeat: { name: "絵馬Pt×14", image: "/rewards/icons/ema-points.svg", amount: 14, startPoints: 2280, interval: 730 },
       },
-      { no: 8, name: "", openAt: "2026-12-21T00:00:00+09:00", rewards: [] },
+      {
+        no: 8, name: "プロもあらわる", openAt: "2026-12-21T00:00:00+09:00",
+        rewards: [
+          { name: "大掃除6日目の思い出", requiredPoints: 90, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+          { name: "木の枝×10", requiredPoints: 180, image: "/rewards/icons/tree-branch.svg", amount: 10, tickets: 0 },
+          // 290pt の「Lv 1」のカードは名前がまだわからないので入れていない
+          { name: "葉っぱ×10", requiredPoints: 400, image: "/rewards/icons/leaf.svg", amount: 10, tickets: 0 },
+          { name: "ウロコ", requiredPoints: 510, image: "/rewards/icons/scale.svg", amount: 1, tickets: 0 },
+          { name: "交換札", requiredPoints: 640, image: "/rewards/icons/koukanfuda.svg", amount: 1, tickets: 1 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 770, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "鉄×10", requiredPoints: 910, image: "/rewards/icons/iron.svg", amount: 10, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1060, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1210, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "粘土×10", requiredPoints: 1380, image: "/rewards/icons/clay.svg", amount: 10, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1540, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 1720, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "青の絵具", requiredPoints: 1900, image: "/rewards/icons/blue-paint.svg", amount: 1, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 2100, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "五虎退(ほうき係)の強化片×50", requiredPoints: 2290, image: "/rewards/icons/shard.svg", amount: 50, tickets: 0 },
+          { name: "大掃除6日目の思い出", requiredPoints: 2500, image: "/rewards/icons/memory-cleaning-day1.svg", amount: 1, tickets: 0 },
+        ],
+        // 繰り返し報酬：2500pt のあと、730pt ごとに 絵馬Pt×15
+        repeat: { name: "絵馬Pt×15", image: "/rewards/icons/ema-points.svg", amount: 15, startPoints: 2500, interval: 730 },
+      },
       { no: 9, name: "", openAt: "2026-12-22T00:00:00+09:00", rewards: [] },
     ],
   },
