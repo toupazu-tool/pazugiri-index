@@ -3,7 +3,7 @@
 --   ※開始時刻は 18:00（木村さん確認）
 -- ステージは 9 つ。1〜3 は初日から、4 は 12/17 0:00、以降 1 日 1 つずつ、9 は 12/22 0:00 に解放
 -- 交換札 9 枚で、交換所の五虎退(ほうき係)と交換できる
--- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜8。9 はわかったら管理画面で足す）
+-- 報酬はオーナーのゲーム画面のスクショから読み取ったもの（ステージ 1〜9）
 --   ※緑の足跡の写真は、ステージ1〜3では「大掃除1日目の思い出」、ステージ4では「大掃除2日目の思い出」、ステージ5では「大掃除3日目の思い出」。アイコンは同じ
 --   ※家の形の札は二級絵馬「【絵馬】師走の大掃除」
 --   ※ステージ4の120pt、葉っぱのついた枝は「木の枝」。1270ptの瓶は既存の「赤の絵具」
@@ -22,7 +22,11 @@
 --   ※ステージ8の910pt、灰色の延べ棒2本は、ステージ2の90ptと同じ見た目なので既存の「鉄」
 --   ※ステージ8の1380pt、赤茶色の土のかたまりは「粘土」（サイトの素材にはまだ無かった。名前は素材一覧のサイトで確認）
 --   ※ステージ8の290pt、緑の枠の「Lv 1」のカード（おじいさんのようなキャラ）は、ステージ4の610ptと同じ見た目なので既存の「【絵馬】師走の大掃除」（木村さん確認：絵馬）
--- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は、わかっているステージ 1〜8 だけ入れる
+--   ※緑の足跡の写真は、ステージ9では「大掃除7日目の思い出」（ステージ1〜3が1日目、4が2日目…8が6日目なので、9は7日目）。アイコンは1日目と同じ
+--   ※ステージ9の900pt、赤茶色の角材を積んだものは「丈夫な木材」（素材一覧のサイトで確認）。既存の「木材」（丸太3本）とは別の素材
+--   ※ステージ9の1610pt、オレンジ色の細長い角は既存の「鬼のツノ」（前のイベントで登録済み）
+--   ※ステージ9の2240pt、黄色い瓶は既存の「黄の絵具」
+-- 繰り返し報酬（最後の報酬のあとにくり返しもらえるもの）は、ステージ 1〜9 すべて入れる
 --   ステージ1：1400pt のあと 730pt ごとに 小判×1000（スクショ：今 1504pt・あと 626pt → (1504-1400)+626 = 730）
 --   ステージ2：1540pt のあと 730pt ごとに 小判×1200（スクショ：今 1656pt・あと 614pt → (1656-1540)+614 = 730）
 --   ステージ3：1680pt のあと 730pt ごとに 絵馬Pt×10（スクショ：今 1840pt・あと 570pt → (1840-1680)+570 = 730。木村さん確認：絵馬Pt）
@@ -31,6 +35,7 @@
 --   ステージ6：2120pt のあと 730pt ごとに 絵馬Pt×13（スクショ：2120ptから繰り返し、×13。730pt ごとはステージ1〜5と同じ）
 --   ステージ7：2280pt のあと 730pt ごとに 絵馬Pt×14（スクショ：2280ptから繰り返し、×14。730pt ごとはステージ1〜6と同じ）
 --   ステージ8：2500pt のあと 730pt ごとに 絵馬Pt×15（スクショ：2500ptから繰り返し、×15。730pt ごとはステージ1〜7と同じ）
+--   ステージ9：2700pt のあと 730pt ごとに 絵馬Pt×20（スクショ：2700ptから繰り返し、×20。730pt ごとはステージ1〜8と同じ）
 --   ※交換札の1日ノルマには入れない（画面では報酬として出し、ほしい人だけセット数で別枠の目安を出す）
 -- 0002_stage_events.sql と 0003_stage_repeat_rewards.sql を流したあとに流す。何度流しても同じ結果になる（すでにあれば上書き）
 begin;
@@ -96,7 +101,10 @@ insert into items (name, kind, icon_url) values
   ('大掃除5日目の思い出', 'other', '/rewards/icons/memory-cleaning-day1.svg'),
   ('大掃除6日目の思い出', 'other', '/rewards/icons/memory-cleaning-day1.svg'),
   ('ウロコ', 'material', '/rewards/icons/scale.svg'),
-  ('粘土', 'material', '/rewards/icons/clay.svg')
+  ('粘土', 'material', '/rewards/icons/clay.svg'),
+  ('大掃除7日目の思い出', 'other', '/rewards/icons/memory-cleaning-day1.svg'),
+  ('丈夫な木材', 'material', '/rewards/icons/sturdy-timber.svg'),
+  ('鬼のツノ', 'material', '/rewards/icons/oni-horn.svg')
 on conflict (name) do update set icon_url = coalesce(items.icon_url, excluded.icon_url);
 
 -- アイコンがまだ無い素材にだけ、今回作ったアイコンを入れる（すでに付いているアイコンは変えない）
@@ -136,7 +144,10 @@ from (values
   ('大掃除5日目の思い出', '/rewards/icons/memory-cleaning-day1.svg'),
   ('大掃除6日目の思い出', '/rewards/icons/memory-cleaning-day1.svg'),
   ('ウロコ', '/rewards/icons/scale.svg'),
-  ('粘土', '/rewards/icons/clay.svg')
+  ('粘土', '/rewards/icons/clay.svg'),
+  ('大掃除7日目の思い出', '/rewards/icons/memory-cleaning-day1.svg'),
+  ('丈夫な木材', '/rewards/icons/sturdy-timber.svg'),
+  ('鬼のツノ', '/rewards/icons/oni-horn.svg')
 ) as v(name, icon_url)
 where items.name = v.name and items.icon_url is null;
 
@@ -152,7 +163,7 @@ on conflict (slug) do update set name = excluded.name, event_type = excluded.eve
   ticket_goal_name = excluded.ticket_goal_name;
 -- ※ status は上書きしない（公開したあとに流し直しても、下書きに戻らないように）
 
--- ステージ（名前がまだわからない 9 は空）
+-- ステージ
 insert into event_stages (event_id, stage_no, name, open_at)
 select e.id, v.stage_no, v.name, v.open_at::timestamptz
 from (values
@@ -164,16 +175,16 @@ from (values
   (6, '垢もピカピカに', '2026-12-19T00:00:00+09:00'),
   (7, '刺客あらわる', '2026-12-20T00:00:00+09:00'),
   (8, 'プロもあらわる', '2026-12-21T00:00:00+09:00'),
-  (9, '', '2026-12-22T00:00:00+09:00')
+  (9, '決戦！ホコリ一掃！', '2026-12-22T00:00:00+09:00')
 ) as v(stage_no, name, open_at)
 cross join (select id from events where slug = 'emaki-ship-cleaning-2026-12') e
 on conflict (event_id, stage_no) do update set name = coalesce(nullif(excluded.name, ''), event_stages.name), open_at = excluded.open_at;
 
--- ステージ 1〜8 の到達報酬（入れ直す）
+-- ステージ 1〜9 の到達報酬（入れ直す）
 delete from event_rewards
  where event_id = (select id from events where slug = 'emaki-ship-cleaning-2026-12')
    and stage_id in (select s.id from event_stages s join events e on e.id = s.event_id
-                     where e.slug = 'emaki-ship-cleaning-2026-12' and s.stage_no in (1, 2, 3, 4, 5, 6, 7, 8));
+                     where e.slug = 'emaki-ship-cleaning-2026-12' and s.stage_no in (1, 2, 3, 4, 5, 6, 7, 8, 9));
 insert into event_rewards (event_id, stage_id, item_id, quantity, required_points, sort_order)
 select e.id, s.id, i.id, v.quantity, v.points, v.sort_order
 from (values
@@ -265,13 +276,29 @@ from (values
   (8, '青の絵具', 1, 1900, 140),
   (8, '五虎退(ほうき係)の強化片', 50, 2100, 150),
   (8, '五虎退(ほうき係)の強化片', 50, 2290, 160),
-  (8, '大掃除6日目の思い出', 1, 2500, 170)
+  (8, '大掃除6日目の思い出', 1, 2500, 170),
+  (9, '大掃除7日目の思い出', 1, 100, 10),
+  (9, '【絵馬】師走の大掃除', 1, 210, 20),
+  (9, '交換札', 1, 330, 30),
+  (9, '五虎退(ほうき係)の強化片', 50, 460, 40),
+  (9, '【絵馬】師走の大掃除', 1, 600, 50),
+  (9, '五虎退(ほうき係)の強化片', 50, 740, 60),
+  (9, '丈夫な木材', 2, 900, 70),
+  (9, '五虎退(ほうき係)の強化片', 50, 1060, 80),
+  (9, '大掃除7日目の思い出', 1, 1240, 90),
+  (9, '五虎退(ほうき係)の強化片', 50, 1420, 100),
+  (9, '鬼のツノ', 1, 1610, 110),
+  (9, '五虎退(ほうき係)の強化片', 50, 1810, 120),
+  (9, '五虎退(ほうき係)の強化片', 50, 2020, 130),
+  (9, '黄の絵具', 1, 2240, 140),
+  (9, '五虎退(ほうき係)の強化片', 50, 2460, 150),
+  (9, '大掃除7日目の思い出', 1, 2700, 160)
 ) as v(stage_no, item_name, quantity, points, sort_order)
 join events e on e.slug = 'emaki-ship-cleaning-2026-12'
 join event_stages s on s.event_id = e.id and s.stage_no = v.stage_no
 join items i on i.name = v.item_name;
 
--- ステージ 1〜8 の繰り返し報酬（9 はまだわからないので触らない）
+-- ステージ 1〜9 の繰り返し報酬
 update event_stages s
    set repeat_item_id = i.id, repeat_quantity = v.quantity, repeat_start_points = v.start_points, repeat_interval = v.interval_points
   from (values
@@ -282,7 +309,8 @@ update event_stages s
     (5, '絵馬Pt', 12, 1960, 730),
     (6, '絵馬Pt', 13, 2120, 730),
     (7, '絵馬Pt', 14, 2280, 730),
-    (8, '絵馬Pt', 15, 2500, 730)
+    (8, '絵馬Pt', 15, 2500, 730),
+    (9, '絵馬Pt', 20, 2700, 730)
   ) as v(stage_no, item_name, quantity, start_points, interval_points),
   events e, items i
  where e.slug = 'emaki-ship-cleaning-2026-12' and s.event_id = e.id and s.stage_no = v.stage_no and i.name = v.item_name;
