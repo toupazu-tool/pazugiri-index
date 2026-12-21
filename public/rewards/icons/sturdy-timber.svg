@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="62" fill="#fdf3d6"/>
+  <!-- 丈夫な木材：角ばった赤茶色の角材。下に横向きの角材2本、その上に横の角材、さらに斜めの角材 -->
+  <g transform="translate(64 63) scale(1.1) translate(-58 -60)">
+  <g stroke="#8a3418" stroke-width="2.36" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 下の段：左の角材 -->
+    <polygon points="20,70 50,70 56,64 26,64" fill="#d8784c"/>
+    <polygon points="20,70 50,70 50,84 20,84" fill="#b8542e"/>
+    <polygon points="50,70 56,64 56,78 50,84" fill="#e2a07c"/>
+    <!-- 下の段：右の角材 -->
+    <polygon points="52,72 86,72 92,66 58,66" fill="#d8784c"/>
+    <polygon points="52,72 86,72 86,86 52,86" fill="#b8542e"/>
+    <polygon points="86,72 92,66 92,80 86,86" fill="#e2a07c"/>
+    <!-- 上の段：横の角材 -->
+    <polygon points="36,58 76,58 82,52 42,52" fill="#dc8054"/>
+    <polygon points="36,58 76,58 76,70 36,70" fill="#c25a32"/>
+    <polygon points="76,58 82,52 82,64 76,70" fill="#e6a884"/>
+    <!-- 斜めの角材：左上から右下へ。上面・正面・木口 -->
+    <polygon points="40,38 52,32 90,70 78,77" fill="#dc8054"/>
+    <polygon points="40,38 45,45 83,84 78,77" fill="#c25a32"/>
+    <polygon points="52,32 57,38 95,76 90,70" fill="#e6a884"/>
+    <polygon points="78,77 90,70 95,76 83,84" fill="#f0b08a"/>
+  </g>
+  <!-- 木目 -->
+  <g fill="none" stroke="#9c3e1c" stroke-width="1.5" stroke-linecap="round" opacity="0.8">
+    <path d="M26 77q8 2 18 0"/>
+    <path d="M58 79q9 2 20 0"/>
+    <path d="M42 64q10 2 24 0"/>
+    <path d="M53 45l26 27"/>
+  </g>
+  </g>
+</svg>
